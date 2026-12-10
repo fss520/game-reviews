@@ -67,7 +67,7 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
     </div>
     <div class="note">⚠️ 口径说明：原始表未提供「唯一付费人数」，<b>购买率 = 购物次数 ÷ AF注册数</b>（人均购买次数），非真实付费转化率。另外 12/07-12/09 批次回收期未满，未到天的数据显示为 —。</div>
     
-        <div class="test-section" id="test0" style="display:none">
+        <div class="test-section" id="test0">
             <div class="test-context">总消耗 <b>2,615.97</b> USD · 总AF注册 <b>2,091</b> 人 · 7 个买量日</div>
             <div class="metric-grid">
     <div class="metric-card">
@@ -295,6 +295,9 @@ CHART_DEFS.forEach(def=>{
         }
     }));
 });
+
+// 初始显示第一个测试页
+document.querySelectorAll('.test-section')[0].style.display='block';
 </script>
 </body>
 </html>
