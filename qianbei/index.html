@@ -33,6 +33,18 @@ td{color:#333}
 .number{font-family:'SF Mono',Monaco,'Courier New',monospace;font-weight:500}
 td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:600}td.negative{color:#ef4444;font-weight:600}
 .date{font-weight:600;color:#333}
+.test-context{text-align:center;color:rgba(255,255,255,.92);margin-bottom:18px;font-size:.95rem}
+.test-context b{color:#fff}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px}
+.metric-card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.1);display:flex;flex-direction:column}
+.metric-card.placeholder{opacity:.75;border-style:dashed;border:2px dashed #cbd5e1}
+.metric-title{font-size:.92rem;font-weight:700;color:#333;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #f0f0f0}
+.metric-rows{flex:1}
+.mrow{display:flex;justify-content:space-between;padding:5px 0;font-size:.9rem;color:#555}
+.mrow b{font-family:'SF Mono',Monaco,'Courier New',monospace;color:#333;font-weight:600}
+.metric-total{display:flex;justify-content:space-between;padding:8px 0;margin-top:8px;border-top:1px dashed #e2e8f0;font-size:.88rem;color:#667eea;font-weight:700}
+.metric-total b{font-family:'SF Mono',Monaco,'Courier New',monospace}
+.metric-unit{font-size:.75rem;color:#94a3b8;margin-top:4px}
 .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px}
 .chart-container{position:relative;height:320px}
 .note{background:#fffbeb;border-left:4px solid #f59e0b;border-radius:8px;padding:14px 16px;margin-bottom:24px;font-size:.9rem;color:#666;line-height:1.7}
@@ -56,19 +68,44 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
     <div class="note">⚠️ 口径说明：原始表未提供「唯一付费人数」，<b>购买率 = 购物次数 ÷ AF注册数</b>（人均购买次数），非真实付费转化率。另外 12/07-12/09 批次回收期未满，未到天的数据显示为 —。</div>
     
         <div class="test-section" id="test0" style="display:none">
-            <div class="summary-cards">
-                <div class="card"><div class="card-label">总消耗 (USD)</div><div class="card-value">2,615.97</div></div>
-                <div class="card"><div class="card-label">总AF注册</div><div class="card-value">2,091</div></div>
-                <div class="card"><div class="card-label">总购物次数</div><div class="card-value">134</div></div>
-                <div class="card"><div class="card-label">平均购买率</div><div class="card-value">6.41%</div></div>
-                <div class="card"><div class="card-label">平均 LTV0</div><div class="card-value">32.26%</div></div>
-                <div class="card"><div class="card-label">最新ROI均值</div><div class="card-value negative">53.63%</div></div>
-            </div>
+            <div class="test-context">总消耗 <b>2,615.97</b> USD · 总AF注册 <b>2,091</b> 人 · 7 个买量日</div>
+            <div class="metric-grid">
+    <div class="metric-card">
+        <div class="metric-title">LTV（累计充值）</div>
+        <div class="metric-rows"><div class="mrow"><span>10-19</span><b>218.87</b></div><div class="mrow"><span>10-20</span><b>198.22</b></div><div class="mrow"><span>10-21</span><b>193.33</b></div><div class="mrow"><span>10-22</span><b>187.31</b></div><div class="mrow"><span>10-23</span><b>264.95</b></div><div class="mrow"><span>10-24</span><b>209.48</b></div><div class="mrow"><span>10-25</span><b>69.44</b></div></div>
+        <div class="metric-total"><span>加权（合计）</span><b>1,341.60</b></div>
+        <div class="metric-unit">USD · 绝对值</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">ROI</div>
+        <div class="metric-rows"><div class="mrow"><span>10-19</span><b>45.70%</b></div><div class="mrow"><span>10-20</span><b>51.20%</b></div><div class="mrow"><span>10-21</span><b>55.50%</b></div><div class="mrow"><span>10-22</span><b>41.54%</b></div><div class="mrow"><span>10-23</span><b>54.19%</b></div><div class="mrow"><span>10-24</span><b>57.95%</b></div><div class="mrow"><span>10-25</span><b>69.33%</b></div></div>
+        <div class="metric-total"><span>加权（充值/消耗）</span><b>51.28%</b></div>
+        <div class="metric-unit">≥100% 回本</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">LTV倍率</div>
+        <div class="metric-rows"><div class="mrow"><span>10-19</span><b>1.30</b></div><div class="mrow"><span>10-20</span><b>1.48</b></div><div class="mrow"><span>10-21</span><b>1.84</b></div><div class="mrow"><span>10-22</span><b>1.77</b></div><div class="mrow"><span>10-23</span><b>1.75</b></div><div class="mrow"><span>10-24</span><b>1.57</b></div><div class="mrow"><span>10-25</span><b>2.00</b></div></div>
+        <div class="metric-total"><span>加权（Σ充值/Σday0）</span><b>1.61</b></div>
+        <div class="metric-unit">LTVn ÷ LTV0</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">付费率</div>
+        <div class="metric-rows"><div class="mrow"><span>10-19</span><b>6.79%</b></div><div class="mrow"><span>10-20</span><b>5.47%</b></div><div class="mrow"><span>10-21</span><b>5.00%</b></div><div class="mrow"><span>10-22</span><b>7.14%</b></div><div class="mrow"><span>10-23</span><b>6.40%</b></div><div class="mrow"><span>10-24</span><b>9.25%</b></div><div class="mrow"><span>10-25</span><b>2.54%</b></div></div>
+        <div class="metric-total"><span>加权（合计）</span><b>6.41%</b></div>
+        <div class="metric-unit">付费人数÷注册数</div>
+    </div>
+    <div class="metric-card placeholder">
+        <div class="metric-title">付费用户设备数</div>
+        <div class="metric-rows"><div class="mrow"><span>10-19</span><b>—</b></div><div class="mrow"><span>10-20</span><b>—</b></div><div class="mrow"><span>10-21</span><b>—</b></div><div class="mrow"><span>10-22</span><b>—</b></div><div class="mrow"><span>10-23</span><b>—</b></div><div class="mrow"><span>10-24</span><b>—</b></div><div class="mrow"><span>10-25</span><b>—</b></div></div>
+        <div class="metric-total"><span>加权</span><b>待补充</b></div>
+        <div class="metric-unit">原始表暂无此数据</div>
+    </div></div>
 
             <div class="section">
                 <h2 class="section-title">📈 测试一（10/19-10/25） · 走势</h2>
                 <div class="charts-grid">
                     <div class="chart-container"><canvas id="test0RoiChart"></canvas></div>
+                    <div class="chart-container"><canvas id="test0LtvChart"></canvas></div>
                     <div class="chart-container"><canvas id="test0MultChart"></canvas></div>
                 </div>
             </div>
@@ -76,19 +113,19 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
             <div class="section">
                 <h2 class="section-title">📋 测试一（10/19-10/25） · 分日概览</h2>
                 <table>
-                    <thead><tr><th>买量日</th><th>消耗(USD)</th><th>AF激活</th><th>AF注册</th><th>购物次数</th><th>购买率</th><th>LTV0</th><th>最新累计充值</th><th>最新LTV/ROI</th><th>最新倍率</th></tr></thead>
-                    <tbody><tr><td class='date'>10-19</td><td class='number'>478.96</td><td class='number'>395</td><td class='number'>383</td><td class='number'>26</td><td class='number'>6.79%</td><td class='number'>35.02%</td><td class='number'>218.87</td><td class='number negative'>45.70%</td><td class='number'>1.30</td></tr>
-<tr><td class='date'>10-20</td><td class='number'>387.17</td><td class='number'>335</td><td class='number'>329</td><td class='number'>18</td><td class='number'>5.47%</td><td class='number'>34.52%</td><td class='number'>198.22</td><td class='number negative'>51.20%</td><td class='number'>1.48</td></tr>
-<tr><td class='date'>10-21</td><td class='number'>348.37</td><td class='number'>303</td><td class='number'>300</td><td class='number'>15</td><td class='number'>5.00%</td><td class='number'>30.22%</td><td class='number'>193.33</td><td class='number negative'>55.50%</td><td class='number'>1.84</td></tr>
-<tr><td class='date'>10-22</td><td class='number'>450.89</td><td class='number'>301</td><td class='number'>294</td><td class='number'>21</td><td class='number'>7.14%</td><td class='number'>23.48%</td><td class='number'>187.31</td><td class='number negative'>41.54%</td><td class='number'>1.77</td></tr>
-<tr><td class='date'>10-23</td><td class='number'>488.96</td><td class='number'>380</td><td class='number'>375</td><td class='number'>24</td><td class='number'>6.40%</td><td class='number'>31.03%</td><td class='number'>264.95</td><td class='number negative'>54.19%</td><td class='number'>1.75</td></tr>
-<tr><td class='date'>10-24</td><td class='number'>361.46</td><td class='number'>300</td><td class='number'>292</td><td class='number'>27</td><td class='number'>9.25%</td><td class='number'>36.93%</td><td class='number'>209.48</td><td class='number negative'>57.95%</td><td class='number'>1.57</td></tr>
-<tr><td class='date'>10-25</td><td class='number'>100.16</td><td class='number'>124</td><td class='number'>118</td><td class='number'>3</td><td class='number'>2.54%</td><td class='number'>34.61%</td><td class='number'>69.44</td><td class='number warning'>69.33%</td><td class='number'>2.00</td></tr></tbody>
+                    <thead><tr><th>买量日</th><th>消耗(USD)</th><th>AF激活</th><th>AF注册</th><th>购物次数</th><th>LTV0(USD)</th><th>最新LTV(USD)</th><th>最新ROI</th><th>最新倍率</th></tr></thead>
+                    <tbody><tr><td class='date'>10-19</td><td class='number'>478.96</td><td class='number'>395</td><td class='number'>383</td><td class='number'>26</td><td class='number'>167.74</td><td class='number'>218.87</td><td class='number negative'>45.70%</td><td class='number'>1.30</td></tr>
+<tr><td class='date'>10-20</td><td class='number'>387.17</td><td class='number'>335</td><td class='number'>329</td><td class='number'>18</td><td class='number'>133.65</td><td class='number'>198.22</td><td class='number negative'>51.20%</td><td class='number'>1.48</td></tr>
+<tr><td class='date'>10-21</td><td class='number'>348.37</td><td class='number'>303</td><td class='number'>300</td><td class='number'>15</td><td class='number'>105.26</td><td class='number'>193.33</td><td class='number negative'>55.50%</td><td class='number'>1.84</td></tr>
+<tr><td class='date'>10-22</td><td class='number'>450.89</td><td class='number'>301</td><td class='number'>294</td><td class='number'>21</td><td class='number'>105.86</td><td class='number'>187.31</td><td class='number negative'>41.54%</td><td class='number'>1.77</td></tr>
+<tr><td class='date'>10-23</td><td class='number'>488.96</td><td class='number'>380</td><td class='number'>375</td><td class='number'>24</td><td class='number'>151.74</td><td class='number'>264.95</td><td class='number negative'>54.19%</td><td class='number'>1.75</td></tr>
+<tr><td class='date'>10-24</td><td class='number'>361.46</td><td class='number'>300</td><td class='number'>292</td><td class='number'>27</td><td class='number'>133.47</td><td class='number'>209.48</td><td class='number negative'>57.95%</td><td class='number'>1.57</td></tr>
+<tr><td class='date'>10-25</td><td class='number'>100.16</td><td class='number'>124</td><td class='number'>118</td><td class='number'>3</td><td class='number'>34.66</td><td class='number'>69.44</td><td class='number warning'>69.33%</td><td class='number'>2.00</td></tr></tbody>
                 </table>
             </div>
 
             <div class="section">
-                <h2 class="section-title">💰 测试一（10/19-10/25） · 累计充值 (USD, day0~day7)</h2>
+                <h2 class="section-title">💰 测试一（10/19-10/25） · LTV（累计充值 USD, day0~day7）</h2>
                 <table>
                     <thead><tr><th>买量日</th><th>day0</th><th>day1</th><th>day2</th><th>day3</th><th>day4</th><th>day5</th><th>day6</th><th>day7</th></tr></thead>
                     <tbody><tr><td class='date'>10-19</td><td class='number'>167.74</td><td class='number'>187.73</td><td class='number'>196.14</td><td class='number'>202.34</td><td class='number'>211.55</td><td class='number'>214.11</td><td class='number'>216.08</td><td class='number'>218.87</td></tr>
@@ -102,7 +139,7 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
             </div>
 
             <div class="section">
-                <h2 class="section-title">🎯 测试一（10/19-10/25） · LTV / ROI（% = 累计充值÷消耗, day0~day7）</h2>
+                <h2 class="section-title">🎯 测试一（10/19-10/25） · ROI（% = 累计充值÷消耗, day0~day7）</h2>
                 <table>
                     <thead><tr><th>买量日</th><th>day0</th><th>day1</th><th>day2</th><th>day3</th><th>day4</th><th>day5</th><th>day6</th><th>day7</th></tr></thead>
                     <tbody><tr><td class='date'>10-19</td><td class='number'>35.02</td><td class='number'>39.20</td><td class='number'>40.95</td><td class='number'>42.25</td><td class='number'>44.17</td><td class='number'>44.70</td><td class='number'>45.12</td><td class='number'>45.70</td></tr>
@@ -131,19 +168,44 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
         </div>
 
         <div class="test-section" id="test1" style="display:none">
-            <div class="summary-cards">
-                <div class="card"><div class="card-label">总消耗 (USD)</div><div class="card-value">4,953.10</div></div>
-                <div class="card"><div class="card-label">总AF注册</div><div class="card-value">1,404</div></div>
-                <div class="card"><div class="card-label">总购物次数</div><div class="card-value">539</div></div>
-                <div class="card"><div class="card-label">平均购买率</div><div class="card-value">38.39%</div></div>
-                <div class="card"><div class="card-label">平均 LTV0</div><div class="card-value">50.32%</div></div>
-                <div class="card"><div class="card-label">最新ROI均值</div><div class="card-value warning">77.87%</div></div>
-            </div>
+            <div class="test-context">总消耗 <b>4,953.10</b> USD · 总AF注册 <b>1,404</b> 人 · 3 个买量日</div>
+            <div class="metric-grid">
+    <div class="metric-card">
+        <div class="metric-title">LTV（累计充值）</div>
+        <div class="metric-rows"><div class="mrow"><span>12-07</span><b>2,186.85</b></div><div class="mrow"><span>12-08</span><b>1,378.82</b></div><div class="mrow"><span>12-09</span><b>519.42</b></div></div>
+        <div class="metric-total"><span>加权（合计）</span><b>4,085.09</b></div>
+        <div class="metric-unit">USD · 绝对值</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">ROI</div>
+        <div class="metric-rows"><div class="mrow"><span>12-07</span><b>111.34%</b></div><div class="mrow"><span>12-08</span><b>83.34%</b></div><div class="mrow"><span>12-09</span><b>38.92%</b></div></div>
+        <div class="metric-total"><span>加权（充值/消耗）</span><b>82.48%</b></div>
+        <div class="metric-unit">≥100% 回本</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">LTV倍率</div>
+        <div class="metric-rows"><div class="mrow"><span>12-07</span><b>2.25</b></div><div class="mrow"><span>12-08</span><b>1.30</b></div><div class="mrow"><span>12-09</span><b>1.04</b></div></div>
+        <div class="metric-total"><span>加权（Σ充值/Σday0）</span><b>1.61</b></div>
+        <div class="metric-unit">LTVn ÷ LTV0</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">付费率</div>
+        <div class="metric-rows"><div class="mrow"><span>12-07</span><b>21.65%</b></div><div class="mrow"><span>12-08</span><b>54.03%</b></div><div class="mrow"><span>12-09</span><b>47.06%</b></div></div>
+        <div class="metric-total"><span>加权（合计）</span><b>38.39%</b></div>
+        <div class="metric-unit">付费人数÷注册数</div>
+    </div>
+    <div class="metric-card placeholder">
+        <div class="metric-title">付费用户设备数</div>
+        <div class="metric-rows"><div class="mrow"><span>12-07</span><b>—</b></div><div class="mrow"><span>12-08</span><b>—</b></div><div class="mrow"><span>12-09</span><b>—</b></div></div>
+        <div class="metric-total"><span>加权</span><b>待补充</b></div>
+        <div class="metric-unit">原始表暂无此数据</div>
+    </div></div>
 
             <div class="section">
                 <h2 class="section-title">📈 测试二（12/07-12/13） · 走势</h2>
                 <div class="charts-grid">
                     <div class="chart-container"><canvas id="test1RoiChart"></canvas></div>
+                    <div class="chart-container"><canvas id="test1LtvChart"></canvas></div>
                     <div class="chart-container"><canvas id="test1MultChart"></canvas></div>
                 </div>
             </div>
@@ -151,15 +213,15 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
             <div class="section">
                 <h2 class="section-title">📋 测试二（12/07-12/13） · 分日概览</h2>
                 <table>
-                    <thead><tr><th>买量日</th><th>消耗(USD)</th><th>AF激活</th><th>AF注册</th><th>购物次数</th><th>购买率</th><th>LTV0</th><th>最新累计充值</th><th>最新LTV/ROI</th><th>最新倍率</th></tr></thead>
-                    <tbody><tr><td class='date'>12-07</td><td class='number'>1,964.17</td><td class='number'>784</td><td class='number'>605</td><td class='number'>131</td><td class='number'>21.65%</td><td class='number'>49.48%</td><td class='number'>2,186.85</td><td class='number positive'>111.34%</td><td class='number'>2.25</td></tr>
-<tr><td class='date'>12-08</td><td class='number'>1,654.37</td><td class='number'>529</td><td class='number'>459</td><td class='number'>248</td><td class='number'>54.03%</td><td class='number'>64.01%</td><td class='number'>1,378.82</td><td class='number warning'>83.34%</td><td class='number'>1.30</td></tr>
-<tr><td class='date'>12-09</td><td class='number'>1,334.56</td><td class='number'>381</td><td class='number'>340</td><td class='number'>160</td><td class='number'>47.06%</td><td class='number'>37.48%</td><td class='number'>519.42</td><td class='number negative'>38.92%</td><td class='number'>1.04</td></tr></tbody>
+                    <thead><tr><th>买量日</th><th>消耗(USD)</th><th>AF激活</th><th>AF注册</th><th>购物次数</th><th>LTV0(USD)</th><th>最新LTV(USD)</th><th>最新ROI</th><th>最新倍率</th></tr></thead>
+                    <tbody><tr><td class='date'>12-07</td><td class='number'>1,964.17</td><td class='number'>784</td><td class='number'>605</td><td class='number'>131</td><td class='number'>971.94</td><td class='number'>2,186.85</td><td class='number positive'>111.34%</td><td class='number'>2.25</td></tr>
+<tr><td class='date'>12-08</td><td class='number'>1,654.37</td><td class='number'>529</td><td class='number'>459</td><td class='number'>248</td><td class='number'>1,058.90</td><td class='number'>1,378.82</td><td class='number warning'>83.34%</td><td class='number'>1.30</td></tr>
+<tr><td class='date'>12-09</td><td class='number'>1,334.56</td><td class='number'>381</td><td class='number'>340</td><td class='number'>160</td><td class='number'>500.21</td><td class='number'>519.42</td><td class='number negative'>38.92%</td><td class='number'>1.04</td></tr></tbody>
                 </table>
             </div>
 
             <div class="section">
-                <h2 class="section-title">💰 测试二（12/07-12/13） · 累计充值 (USD, day0~day7)</h2>
+                <h2 class="section-title">💰 测试二（12/07-12/13） · LTV（累计充值 USD, day0~day7）</h2>
                 <table>
                     <thead><tr><th>买量日</th><th>day0</th><th>day1</th><th>day2</th><th>day3</th><th>day4</th><th>day5</th><th>day6</th><th>day7</th></tr></thead>
                     <tbody><tr><td class='date'>12-07</td><td class='number'>971.94</td><td class='number'>1,824.22</td><td class='number'>2,173.97</td><td class='number'>2,186.85</td><td class='number'>—</td><td class='number'>—</td><td class='number'>—</td><td class='number'>—</td></tr>
@@ -169,7 +231,7 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
             </div>
 
             <div class="section">
-                <h2 class="section-title">🎯 测试二（12/07-12/13） · LTV / ROI（% = 累计充值÷消耗, day0~day7）</h2>
+                <h2 class="section-title">🎯 测试二（12/07-12/13） · ROI（% = 累计充值÷消耗, day0~day7）</h2>
                 <table>
                     <thead><tr><th>买量日</th><th>day0</th><th>day1</th><th>day2</th><th>day3</th><th>day4</th><th>day5</th><th>day6</th><th>day7</th></tr></thead>
                     <tbody><tr><td class='date'>12-07</td><td class='number'>49.48</td><td class='number'>92.88</td><td class='number'>110.68</td><td class='number'>111.34</td><td class='number'>—</td><td class='number'>—</td><td class='number'>—</td><td class='number'>—</td></tr>
@@ -192,10 +254,11 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
         <h2 class="section-title">📖 指标口径</h2>
         <div class="explain">
             <ul>
-                <li><b>LTVn</b> = dayN累计充值 ÷ 消耗。由于 dayN充值 为累计值，LTVn 与表中 dayN-roi 数值相同，合并展示。</li>
-                <li><b>ROIn</b> = 直接取原表 dayN-roi，以百分比展示。ROI ≥ 100% 即回本。</li>
+                <li><b>LTVn</b> = 该买量日用户的 dayN 累计充值（USD，绝对值）。LTV0=买量当天充值，LTV7=第7天累计充值。</li>
+                <li><b>ROIn</b> = dayN累计充值 ÷ 消耗，取原表 dayN-roi，百分比展示。≥100% 即回本。</li>
                 <li><b>LTV倍率n</b> = LTVn ÷ LTV0 = dayN累计充值 ÷ day0充值，day0 恒为 1.00。</li>
-                <li><b>购买率</b> = 购物次数 ÷ AF注册数（替代付费率，待唯一付费人数数据接入后修正）。</li>
+                <li><b>付费率</b> = 付费用户设备数 ÷ AF注册数。当前原始表仅有「购物次数」，暂以 购物次数÷注册数 近似展示，接入设备数后自动修正。</li>
+                <li><b>加权值</b>：LTV=各买量日合计；ROI=Σ累计充值÷Σ消耗；倍率=Σ累计充值÷Σday0充值；付费率=Σ购物÷Σ注册。</li>
                 <li><b>day0~day7</b>：day0 = 买量当日。数据未覆盖的天显示 —，不做平推。</li>
             </ul>
         </div>
@@ -204,7 +267,7 @@ td.positive{color:#10b981;font-weight:600}td.warning{color:#f59e0b;font-weight:6
 </div>
 <script>
 const TESTS = [{"name": "测试一（10/19-10/25）", "cohorts": [{"date": "10-19", "cost": 478.96, "installs": 395, "regs": 383, "purchases": 26, "buyRate": 6.79, "recharge": [167.74, 187.73, 196.14, 202.34, 211.55, 214.11, 216.08, 218.87], "roi": [35.02, 39.2, 40.95, 42.25, 44.17, 44.7, 45.12, 45.7], "multiple": [1.0, 1.12, 1.17, 1.21, 1.26, 1.28, 1.29, 1.3]}, {"date": "10-20", "cost": 387.17, "installs": 335, "regs": 329, "purchases": 18, "buyRate": 5.47, "recharge": [133.65, 164.87, 188.01, 192.86, 196.01, 197.01, 197.71, 198.22], "roi": [34.52, 42.58, 48.56, 49.81, 50.63, 50.89, 51.07, 51.2], "multiple": [1.0, 1.23, 1.41, 1.44, 1.47, 1.47, 1.48, 1.48]}, {"date": "10-21", "cost": 348.37, "installs": 303, "regs": 300, "purchases": 15, "buyRate": 5.0, "recharge": [105.26, 139.62, 164.81, 184.38, 186.91, 189.09, 192.15, 193.33], "roi": [30.22, 40.08, 47.31, 52.93, 53.65, 54.28, 55.16, 55.5], "multiple": [1.0, 1.33, 1.57, 1.75, 1.78, 1.8, 1.83, 1.84]}, {"date": "10-22", "cost": 450.89, "installs": 301, "regs": 294, "purchases": 21, "buyRate": 7.14, "recharge": [105.86, 162.72, 172.02, 174.86, 181.73, 185.39, 187.1, 187.31], "roi": [23.48, 36.09, 38.15, 38.78, 40.31, 41.12, 41.5, 41.54], "multiple": [1.0, 1.54, 1.63, 1.65, 1.72, 1.75, 1.77, 1.77]}, {"date": "10-23", "cost": 488.96, "installs": 380, "regs": 375, "purchases": 24, "buyRate": 6.4, "recharge": [151.74, 236.5, 256.08, 259.47, 261.31, 264.1, 264.71, 264.95], "roi": [31.03, 48.37, 52.37, 53.07, 53.44, 54.01, 54.14, 54.19], "multiple": [1.0, 1.56, 1.69, 1.71, 1.72, 1.74, 1.74, 1.75]}, {"date": "10-24", "cost": 361.46, "installs": 300, "regs": 292, "purchases": 27, "buyRate": 9.25, "recharge": [133.47, 192.74, 202.24, 205.68, 206.6, 208.28, 209.19, 209.48], "roi": [36.93, 53.32, 55.95, 56.9, 57.16, 57.62, 57.87, 57.95], "multiple": [1.0, 1.44, 1.52, 1.54, 1.55, 1.56, 1.57, 1.57]}, {"date": "10-25", "cost": 100.16, "installs": 124, "regs": 118, "purchases": 3, "buyRate": 2.54, "recharge": [34.66, 49.28, 54.78, 66.71, 67.51, 68.31, 69.04, 69.44], "roi": [34.61, 49.2, 54.69, 66.6, 67.4, 68.2, 68.93, 69.33], "multiple": [1.0, 1.42, 1.58, 1.92, 1.95, 1.97, 1.99, 2.0]}]}, {"name": "测试二（12/07-12/13）", "cohorts": [{"date": "12-07", "cost": 1964.17, "installs": 784, "regs": 605, "purchases": 131, "buyRate": 21.65, "recharge": [971.94, 1824.22, 2173.97, 2186.85, null, null, null, null], "roi": [49.48, 92.88, 110.68, 111.34, null, null, null, null], "multiple": [1.0, 1.88, 2.24, 2.25, null, null, null, null]}, {"date": "12-08", "cost": 1654.37, "installs": 529, "regs": 459, "purchases": 248, "buyRate": 54.03, "recharge": [1058.9, 1374.39, 1378.82, null, null, null, null, null], "roi": [64.01, 83.08, 83.34, null, null, null, null, null], "multiple": [1.0, 1.3, 1.3, null, null, null, null, null]}, {"date": "12-09", "cost": 1334.56, "installs": 381, "regs": 340, "purchases": 160, "buyRate": 47.06, "recharge": [500.21, 519.42, null, null, null, null, null, null], "roi": [37.48, 38.92, null, null, null, null, null, null], "multiple": [1.0, 1.04, null, null, null, null, null, null]}]}];
-const CHART_DEFS = [{"id": "test0RoiChart", "title": "LTV / ROI 走势（%）", "suffix": "%", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "10-19", "data": [35.02, 39.2, 40.95, 42.25, 44.17, 44.7, 45.12, 45.7], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-20", "data": [34.52, 42.58, 48.56, 49.81, 50.63, 50.89, 51.07, 51.2], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-21", "data": [30.22, 40.08, 47.31, 52.93, 53.65, 54.28, 55.16, 55.5], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-22", "data": [23.48, 36.09, 38.15, 38.78, 40.31, 41.12, 41.5, 41.54], "borderColor": "#ef4444", "backgroundColor": "#ef4444", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-23", "data": [31.03, 48.37, 52.37, 53.07, 53.44, 54.01, 54.14, 54.19], "borderColor": "#8b5cf6", "backgroundColor": "#8b5cf6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-24", "data": [36.93, 53.32, 55.95, 56.9, 57.16, 57.62, 57.87, 57.95], "borderColor": "#ec4899", "backgroundColor": "#ec4899", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-25", "data": [34.61, 49.2, 54.69, 66.6, 67.4, 68.2, 68.93, 69.33], "borderColor": "#14b8a6", "backgroundColor": "#14b8a6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test0MultChart", "title": "LTV 倍率走势（day0=1.00）", "suffix": "", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "10-19", "data": [1.0, 1.12, 1.17, 1.21, 1.26, 1.28, 1.29, 1.3], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-20", "data": [1.0, 1.23, 1.41, 1.44, 1.47, 1.47, 1.48, 1.48], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-21", "data": [1.0, 1.33, 1.57, 1.75, 1.78, 1.8, 1.83, 1.84], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-22", "data": [1.0, 1.54, 1.63, 1.65, 1.72, 1.75, 1.77, 1.77], "borderColor": "#ef4444", "backgroundColor": "#ef4444", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-23", "data": [1.0, 1.56, 1.69, 1.71, 1.72, 1.74, 1.74, 1.75], "borderColor": "#8b5cf6", "backgroundColor": "#8b5cf6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-24", "data": [1.0, 1.44, 1.52, 1.54, 1.55, 1.56, 1.57, 1.57], "borderColor": "#ec4899", "backgroundColor": "#ec4899", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-25", "data": [1.0, 1.42, 1.58, 1.92, 1.95, 1.97, 1.99, 2.0], "borderColor": "#14b8a6", "backgroundColor": "#14b8a6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test1RoiChart", "title": "LTV / ROI 走势（%）", "suffix": "%", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "12-07", "data": [49.48, 92.88, 110.68, 111.34, null, null, null, null], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-08", "data": [64.01, 83.08, 83.34, null, null, null, null, null], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-09", "data": [37.48, 38.92, null, null, null, null, null, null], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test1MultChart", "title": "LTV 倍率走势（day0=1.00）", "suffix": "", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "12-07", "data": [1.0, 1.88, 2.24, 2.25, null, null, null, null], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-08", "data": [1.0, 1.3, 1.3, null, null, null, null, null], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-09", "data": [1.0, 1.04, null, null, null, null, null, null], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]}];
+const CHART_DEFS = [{"id": "test0RoiChart", "title": "ROI 走势（%）", "suffix": "%", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "10-19", "data": [35.02, 39.2, 40.95, 42.25, 44.17, 44.7, 45.12, 45.7], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-20", "data": [34.52, 42.58, 48.56, 49.81, 50.63, 50.89, 51.07, 51.2], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-21", "data": [30.22, 40.08, 47.31, 52.93, 53.65, 54.28, 55.16, 55.5], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-22", "data": [23.48, 36.09, 38.15, 38.78, 40.31, 41.12, 41.5, 41.54], "borderColor": "#ef4444", "backgroundColor": "#ef4444", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-23", "data": [31.03, 48.37, 52.37, 53.07, 53.44, 54.01, 54.14, 54.19], "borderColor": "#8b5cf6", "backgroundColor": "#8b5cf6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-24", "data": [36.93, 53.32, 55.95, 56.9, 57.16, 57.62, 57.87, 57.95], "borderColor": "#ec4899", "backgroundColor": "#ec4899", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-25", "data": [34.61, 49.2, 54.69, 66.6, 67.4, 68.2, 68.93, 69.33], "borderColor": "#14b8a6", "backgroundColor": "#14b8a6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test0LtvChart", "title": "LTV 走势（累计充值 USD）", "suffix": "", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "10-19", "data": [167.74, 187.73, 196.14, 202.34, 211.55, 214.11, 216.08, 218.87], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-20", "data": [133.65, 164.87, 188.01, 192.86, 196.01, 197.01, 197.71, 198.22], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-21", "data": [105.26, 139.62, 164.81, 184.38, 186.91, 189.09, 192.15, 193.33], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-22", "data": [105.86, 162.72, 172.02, 174.86, 181.73, 185.39, 187.1, 187.31], "borderColor": "#ef4444", "backgroundColor": "#ef4444", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-23", "data": [151.74, 236.5, 256.08, 259.47, 261.31, 264.1, 264.71, 264.95], "borderColor": "#8b5cf6", "backgroundColor": "#8b5cf6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-24", "data": [133.47, 192.74, 202.24, 205.68, 206.6, 208.28, 209.19, 209.48], "borderColor": "#ec4899", "backgroundColor": "#ec4899", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-25", "data": [34.66, 49.28, 54.78, 66.71, 67.51, 68.31, 69.04, 69.44], "borderColor": "#14b8a6", "backgroundColor": "#14b8a6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test0MultChart", "title": "LTV 倍率走势（day0=1.00）", "suffix": "", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "10-19", "data": [1.0, 1.12, 1.17, 1.21, 1.26, 1.28, 1.29, 1.3], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-20", "data": [1.0, 1.23, 1.41, 1.44, 1.47, 1.47, 1.48, 1.48], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-21", "data": [1.0, 1.33, 1.57, 1.75, 1.78, 1.8, 1.83, 1.84], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-22", "data": [1.0, 1.54, 1.63, 1.65, 1.72, 1.75, 1.77, 1.77], "borderColor": "#ef4444", "backgroundColor": "#ef4444", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-23", "data": [1.0, 1.56, 1.69, 1.71, 1.72, 1.74, 1.74, 1.75], "borderColor": "#8b5cf6", "backgroundColor": "#8b5cf6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-24", "data": [1.0, 1.44, 1.52, 1.54, 1.55, 1.56, 1.57, 1.57], "borderColor": "#ec4899", "backgroundColor": "#ec4899", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "10-25", "data": [1.0, 1.42, 1.58, 1.92, 1.95, 1.97, 1.99, 2.0], "borderColor": "#14b8a6", "backgroundColor": "#14b8a6", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test1RoiChart", "title": "ROI 走势（%）", "suffix": "%", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "12-07", "data": [49.48, 92.88, 110.68, 111.34, null, null, null, null], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-08", "data": [64.01, 83.08, 83.34, null, null, null, null, null], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-09", "data": [37.48, 38.92, null, null, null, null, null, null], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test1LtvChart", "title": "LTV 走势（累计充值 USD）", "suffix": "", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "12-07", "data": [971.94, 1824.22, 2173.97, 2186.85, null, null, null, null], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-08", "data": [1058.9, 1374.39, 1378.82, null, null, null, null, null], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-09", "data": [500.21, 519.42, null, null, null, null, null, null], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]},{"id": "test1MultChart", "title": "LTV 倍率走势（day0=1.00）", "suffix": "", "labels": ["day0", "day1", "day2", "day3", "day4", "day5", "day6", "day7"], "datasets": [{"label": "12-07", "data": [1.0, 1.88, 2.24, 2.25, null, null, null, null], "borderColor": "#667eea", "backgroundColor": "#667eea", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-08", "data": [1.0, 1.3, 1.3, null, null, null, null, null], "borderColor": "#10b981", "backgroundColor": "#10b981", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}, {"label": "12-09", "data": [1.0, 1.04, null, null, null, null, null, null], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b", "tension": 0.3, "pointRadius": 4, "spanGaps": false, "borderWidth": 2}]}];
 const chartInstances = [];
 
 function switchTab(idx, btn){
