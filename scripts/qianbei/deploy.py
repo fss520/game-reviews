@@ -12,6 +12,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_FILES = [
     (os.path.join(BASE_DIR, "roi_dashboard.html"), "qianbei/index.html"),
     (os.path.join(BASE_DIR, "素材分析报表.html"), "qianbei/materials.html"),
+    # 数据快照回写脚本目录（本地/Actions 共用，数据不可替代重建时用）
+    (os.path.join(BASE_DIR, "af_data.json"), "scripts/qianbei/af_data.json"),
+    (os.path.join(BASE_DIR, "payer_cohort.json"), "scripts/qianbei/payer_cohort.json"),
 ]
 ONLINE_MEDIA_DIR = os.path.join(BASE_DIR, "qianbei_online_media")
 BRANCH_CANDIDATES = ["gh-pages", "main", "master"]
