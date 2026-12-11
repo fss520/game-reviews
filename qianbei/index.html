@@ -236,23 +236,45 @@ async function doRefresh(){
         setTimeout(()=>{btn.innerHTML='🔄 刷新数据'; btn.title='从 AF 拉取最新数据并重新部署';}, 4000);
         return;
     }
-    try{
-        await fetch(ACTIVE_EP + "/refresh", {method:"POST"});
-        const t0 = Date.now();
-        const poll = setInterval(async ()=>{
-            try{
-                const s = await (await fetch(ACTIVE_EP + "/status", {cache:"no-store"})).json();
-                if (s.state === 'done' || s.state === 'error' || Date.now() - t0 > 12*60*1000){
-                    clearInterval(poll);
-                    refreshDone(s.state === 'error' ? 'error' : 'done');
-                }
-            }catch(e){}
-        }, 4000);
-    }catch(e){
-        btn.innerHTML = '🔄 刷新失败';
+    // 触发刷新：网络抖动重试一次；409=别人正在刷，转为跟跑等待
+    let started = false, busy = false;
+    for (let attempt = 0; attempt < 2 && !started && !busy; attempt++){
+        try{
+            const r = await fetch(ACTIVE_EP + "/refresh", {method:"POST"});
+            if (r.status === 409) busy = true;
+            else if (r.ok) started = true;
+            else await new Promise(res=>setTimeout(res,1500));
+        }catch(e){ await new Promise(res=>setTimeout(res,1500)); }
+    }
+    if (!started && !busy){
+        btn.innerHTML = '🔄 刷新失败（网络不通）';
         btn.disabled = false;
         setTimeout(()=>{btn.innerHTML='🔄 刷新数据';}, 3000);
+        return;
     }
+    const t0 = Date.now();
+    let netFails = 0;
+    const poll = setInterval(async ()=>{
+        try{
+            const s = await (await fetch(ACTIVE_EP + "/status", {cache:"no-store"})).json();
+            netFails = 0;
+            if (s.state === 'running') return;                    // 继续等
+            if (s.state === 'error'){ clearInterval(poll); refreshDone('error'); return; }
+            if (s.state === 'done'){
+                // 只认本趟的 done（别人点的旧结果不弹完成）
+                const fresh = !s.started_ts || (s.started_ts * 1000 >= t0 - 15000) || busy;
+                if (fresh){ clearInterval(poll); refreshDone('done'); }
+                return;
+            }
+        }catch(e){
+            netFails++;
+            if (netFails >= 8){ clearInterval(poll);
+                btn.innerHTML = '🔄 刷新中断（连接丢失）'; btn.disabled = false;
+                setTimeout(()=>{btn.innerHTML='🔄 刷新数据';}, 4000);
+            }
+        }
+        if (Date.now() - t0 > 15*60*1000){ clearInterval(poll); refreshDone('done'); }
+    }, 4000);
 }
 document.getElementById('refreshBtn').addEventListener('click', doRefresh);
 // 打开页面时若已有刷新在跑，直接显示转圈
