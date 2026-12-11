@@ -74,6 +74,7 @@ td.partial{background:#fff7ed;border-bottom:2px dashed #fdba74}
         <button class="tab-btn active" onclick="switchTab(0,this)">Purchase计划</button>
         <button class="tab-btn" onclick="switchTab(1,this)">Install计划</button>
         <button class="tab-btn" onclick="switchTab(2,this)">总计</button>
+        <button class="tab-btn" onclick="switchTab(3,this)">付费用户</button>
     </div>
 
     
@@ -248,6 +249,26 @@ td.partial{background:#fff7ed;border-bottom:2px dashed #fdba74}
         
     </div>
 
+    <div class="test-section" id="view3" style="display:none">
+        <div class="section">
+            <h2 class="section-title">💎 付费用户 · 留存与折损（合并所有买量计划）</h2>
+            <table><tr><th>买量日</th><th>激活</th><th>付费人数</th><th>付费率</th><th>次留</th><th>三留</th><th>四留</th><th>七留</th><th>折损<br>次→三</th><th>折损<br>三→七</th></tr><tr><td class='date'>12-07</td><td class='number'>688</td><td class='number'>76</td><td class=''>11.0%</td><td class='positive'>73.7%</td><td class='warning'>43.4%</td><td class='warning'>40.8%</td><td class='partial'>—</td><td class=''>41.1%</td><td class='partial'>—</td></tr><tr><td class='date'>12-08</td><td class='number'>470</td><td class='number'>68</td><td class=''>14.5%</td><td class='positive'>79.4%</td><td class='warning'>58.8%</td><td class='negative partial'>32.4%</td><td class='partial'>—</td><td class=''>25.9%</td><td class='partial'>—</td></tr><tr><td class='date'>12-09</td><td class='number'>354</td><td class='number'>45</td><td class=''>12.7%</td><td class='positive'>82.2%</td><td class='warning partial'>42.2%</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>48.6%</td><td class='partial'>—</td></tr><tr><td class='date'>12-10</td><td class='number'>288</td><td class='number'>34</td><td class=''>11.8%</td><td class='negative partial'>38.2%</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td></tr><tr><td class='date'>12-11</td><td class='number'>61</td><td class='number'>6</td><td class=''>9.8%</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td></tr></table>
+        </div>
+        <div class="section">
+            <h2 class="section-title">💰 付费用户 · LTV（USD/付费用户，累计内购）</h2>
+            <table><tr><th>买量日</th><th>LTV0<br>(当天)</th><th>次留LTV<br>+1天累计</th><th>三留LTV<br>+2天累计</th><th>四留LTV<br>+3天累计</th><th>七留LTV<br>+6天累计</th></tr><tr><td class='date'>12-07</td><td class=''>5.28</td><td class=''>10.12</td><td class=''>11.22</td><td class=''>11.53</td><td class='partial'>—</td></tr><tr><td class='date'>12-08</td><td class=''>13.31</td><td class=''>16.89</td><td class=''>17.82</td><td class='partial'>18.12</td><td class='partial'>—</td></tr><tr><td class='date'>12-09</td><td class=''>8.19</td><td class=''>11.13</td><td class='partial'>11.16</td><td class='partial'>—</td><td class='partial'>—</td></tr><tr><td class='date'>12-10</td><td class=''>7.76</td><td class='partial'>8.38</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td></tr><tr><td class='date'>12-11</td><td class=''>9.27</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td></tr></table>
+        </div>
+        <div class="section">
+            <h2 class="section-title">📊 付费用户 · LTV 倍率（基准 = 买量日当天）</h2>
+            <table><tr><th>买量日</th><th>倍率0</th><th>倍率次留<br>+1天</th><th>倍率三留<br>+2天</th><th>倍率四留<br>+3天</th><th>倍率七留<br>+6天</th></tr><tr><td class='date'>12-07</td><td>1.00</td><td class='positive'>1.92</td><td class='positive'>2.12</td><td class='positive'>2.19</td><td class='partial'>—</td></tr><tr><td class='date'>12-08</td><td>1.00</td><td class='positive'>1.27</td><td class='positive'>1.34</td><td class='positive partial'>1.36</td><td class='partial'>—</td></tr><tr><td class='date'>12-09</td><td>1.00</td><td class='positive'>1.36</td><td class='positive partial'>1.36</td><td class='partial'>—</td><td class='partial'>—</td></tr><tr><td class='date'>12-10</td><td>1.00</td><td class='positive partial'>1.08</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td></tr><tr><td class='date'>12-11</td><td>1.00</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td><td class='partial'>—</td></tr></table>
+        </div>
+        <div class="note" style="margin-top:0">
+            💡 <b>口径</b>：cohort = 当天 Facebook Ads 买量激活设备（UTC，不分 install/purchase 计划）；付费用户 = 该批设备中累计发生过 ≥1 次内购；
+            「上线」= 当天有任何应用内事件（登录/广告展示/内购等）。<b>次留 = 买量次日</b>（12-07 批看 12-08），三留、七留以此类推。
+            经与 AF 留存看板核对，本口径全体用户次留 29.2% ≈ 看板 30.1%，可信。浅色虚线 = 目标日数据未跑完。
+        </div>
+    </div>
+
     <div class="note">
         💡 <b>空心圆点/浅色虚线单元格</b> = 该买量日最新有数的一天，数据尚未跑完。<br>
         <b>数据来源</b>：FB广告后台数据（消耗、购物）、af留存（激活/留存）、af注册（注册）、af充值（内购充值）、广告回收（广告收入）、af付费设备数。<br>
@@ -265,6 +286,7 @@ td.partial{background:#fff7ed;border-bottom:2px dashed #fdba74}
                 <li><b>加权</b>：付费LTV/倍率 以 AF激活量 加权；ROI 以 消耗 加权。</li>
                 <li><b>付费率</b> = 付费设备数 ÷ AF激活量。</li>
                 <li><b>广告激活成本</b> = 消耗 ÷ AF激活量。</li>
+                <li><b>付费用户板块</b>（第四个页签）：不分 Install/Purchase 计划。付费用户 = 该买量日 cohort 中累计内购 ≥1 次的设备；次留 = 买量次日仍有任意应用内事件的付费用户占比；付费用户LTVn = 买量日起 n 天累计内购 ÷ 付费人数；倍率n = 其 ÷ LTV0；折损率 = 相邻两档留存之差 ÷ 前一档。数据来源：AF Pull API 原始事件（UTC）。</li>
 
             </ul>
         </div>
