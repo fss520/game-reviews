@@ -898,6 +898,10 @@ td.partial{background:#fff7ed;border-bottom:2px dashed #fdba74}
 .chart-container{position:relative;height:300px}
 .retention-chart{height:360px;margin-bottom:10px}
 td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#b6bfca !important}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid #c3ccd9;border-top-color:#667eea;border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checkpop{display:inline-block;color:#10b981;font-weight:700;animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
 .plan-tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;color:#fff;background:#64748b}
 tr:hover td.plan-tag{background:#64748b}
 .sub-title{font-size:.92rem;font-weight:600;color:#555;margin:4px 0 8px}
@@ -916,7 +920,7 @@ tr:hover td.plan-tag{background:#64748b}
         <h1>📊 千倍日报 · 付费LTV / ROI</h1>
         <p>12月测试（12/07-12/13）· 空心点 = 该天数据尚未跑完</p>
         <a class="nav-link" href="materials.html">📁 素材分析报表 →</a>
-        <a class="nav-link" id="refreshBtn" href="http://127.0.0.1:8851/" target="_blank" title="从 AF 拉取最新数据并重新部署（需本机刷新服务运行）" style="margin-left:10px">🔄 刷新数据</a>
+        <button class="nav-link" id="refreshBtn" style="border:none;cursor:pointer;margin-left:10px;font-size:.9rem" title="从 AF 拉取最新数据并重新部署">🔄 刷新数据</button>
     </div>
 
     %SUMMARY_CARDS%
@@ -952,16 +956,66 @@ const VIEWS = %DATA%;
 const CHART_DEFS = [%CHARTS%];
 const chartInstances = [];
 
-// 探测本机刷新服务状态
-fetch('http://127.0.0.1:8851/status').then(r=>r.json()).then(s=>{
-    const b=document.getElementById('refreshBtn');
-    if(s.state==='running'){b.textContent='🔄 正在刷新…';}
-    else if(s.state==='done'){b.textContent='🔄 刷新数据 ✅';}
-    else if(s.state==='error'){b.textContent='🔄 刷新数据 ⚠️';}
-}).catch(()=>{
-    const b=document.getElementById('refreshBtn');
-    b.style.opacity='.55';
-    b.title='本机刷新服务未启动：双击 游戏数据 文件夹里的 start_refresh_server.bat';
+// ── 刷新数据：云端 Worker 优先，本机服务兜底 ──
+const CLOUD_EP = "https://qianbei-refresh.fss520.workers.dev";   // 云端刷新入口（Worker 配好后生效）
+const LOCAL_EP = "http://127.0.0.1:8851";
+let ACTIVE_EP = null;
+async function detectEP(){
+    for (const ep of [CLOUD_EP, LOCAL_EP]){
+        try{
+            const r = await fetch(ep + "/status", {cache:"no-store"});
+            if (r.ok) return ep;
+        }catch(e){}
+    }
+    return null;
+}
+function refreshDone(s){
+    const btn = document.getElementById('refreshBtn');
+    if (s === 'done'){
+        btn.innerHTML = '<span class="checkpop">✔</span> 刷新完成';
+        setTimeout(()=>location.reload(), 90000);   // 等 GitHub CDN 刷新后自动重载
+    } else {
+        btn.innerHTML = '⚠️ 刷新出错';
+    }
+    setTimeout(()=>{btn.innerHTML='🔄 刷新数据'; btn.disabled=false;}, 6000);
+}
+async function doRefresh(){
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> 刷新中…';
+    if (!ACTIVE_EP) ACTIVE_EP = await detectEP();
+    if (!ACTIVE_EP){
+        btn.innerHTML = '🔄 刷新服务未启动';
+        btn.title = '云端入口未配置，且本机服务未运行';
+        btn.disabled = false;
+        setTimeout(()=>{btn.innerHTML='🔄 刷新数据'; btn.title='从 AF 拉取最新数据并重新部署';}, 4000);
+        return;
+    }
+    try{
+        await fetch(ACTIVE_EP + "/refresh", {method:"POST"});
+        const t0 = Date.now();
+        const poll = setInterval(async ()=>{
+            try{
+                const s = await (await fetch(ACTIVE_EP + "/status", {cache:"no-store"})).json();
+                if (s.state === 'done' || s.state === 'error' || Date.now() - t0 > 12*60*1000){
+                    clearInterval(poll);
+                    refreshDone(s.state === 'error' ? 'error' : 'done');
+                }
+            }catch(e){}
+        }, 4000);
+    }catch(e){
+        btn.innerHTML = '🔄 刷新失败';
+        btn.disabled = false;
+        setTimeout(()=>{btn.innerHTML='🔄 刷新数据';}, 3000);
+    }
+}
+document.getElementById('refreshBtn').addEventListener('click', doRefresh);
+// 打开页面时若已有刷新在跑，直接显示转圈
+detectEP().then(ep=>{ACTIVE_EP=ep;
+    if (ep) fetch(ep + "/status", {cache:"no-store"}).then(r=>r.json()).then(s=>{
+        const btn = document.getElementById('refreshBtn');
+        if (s.state === 'running'){ btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 刷新中…'; }
+    }).catch(()=>{});
 });
 
 CHART_DEFS.forEach(def=>{

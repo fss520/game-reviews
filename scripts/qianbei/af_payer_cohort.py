@@ -22,12 +22,36 @@ CACHE = os.path.join(BASE, "af_cache")
 OUT = os.path.join(BASE, "payer_cohort.json")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def fetch_csv(url, tries=6):
+    """原始 API 经常 302 到 rawdata.appsflyer.com 导出任务，需拦截重定向自己轮询"""
+    import time
+    last_exc = None
+    for _ in range(tries):
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {TOKEN}", "Accept": "text/csv"})
+        try:
+            with _OPENER.open(req, timeout=300) as r:
+                return r.read().decode("utf-8-sig")
+        except urllib.error.HTTPError as e:
+            last_exc = e
+            if e.code in (301, 302, 303, 307, 308) and e.headers.get("Location"):
+                url = e.headers["Location"]
+                time.sleep(2)
+            else:
+                time.sleep(3)
+    raise last_exc
+
+
 def pull(report, frm, to):
     url = (f"https://hq1.appsflyer.com/api/raw-data/export/app/{APP}/{report}/v5"
            f"?from={frm}&to={to}&timezone=UTC")
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {TOKEN}", "Accept": "text/csv"})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        return list(csv.DictReader(io.StringIO(r.read().decode("utf-8-sig"))))
+    return list(csv.DictReader(io.StringIO(fetch_csv(url))))
 
 
 def load_cached(report, days):
