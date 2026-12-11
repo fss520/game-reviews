@@ -52,6 +52,22 @@ td.good{color:var(--good);font-weight:700}
 td.warn{color:var(--warn);font-weight:700}
 td.bad{color:var(--bad);font-weight:700}
 b.good{color:var(--good)} b.warn{color:var(--warn)} b.bad{color:var(--bad)}
+.mat-name.has-media{cursor:pointer}
+.mat-name.has-media:hover{color:var(--accent);text-decoration:underline}
+.m-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:.68rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#6366f1);vertical-align:1px;text-decoration:none}
+.lbx{position:fixed;inset:0;z-index:999;background:rgba(15,23,42,.88);display:none;align-items:center;justify-content:center}
+.lbx.open{display:flex}
+.lbx-box{position:relative;max-width:92vw;text-align:center}
+.lbx-media{max-width:92vw;max-height:80vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#000}
+.lbx-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;color:#fff;padding:10px 4px;font-size:.95rem}
+.lbx-kw{font-weight:600}
+.lbx-cnt{opacity:.75;font-size:.85rem}
+.lbx-btn{background:rgba(255,255,255,.15);border:none;color:#fff;min-width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;line-height:1;padding:0 8px}
+.lbx-btn:hover{background:rgba(255,255,255,.3)}
+.lbx-nav{position:absolute;top:50%;transform:translateY(-50%)}
+.lbx-prev{left:-54px}.lbx-next{right:-54px}
+@media(max-width:768px){.lbx-prev{left:6px}.lbx-next{right:6px}}
+
 footer{text-align:center;color:rgba(255,255,255,.85);padding:16px;font-size:.85rem}
 @media(max-width:768px){header h1{font-size:1.5rem} .main-tab{padding:9px 18px;font-size:.9rem} .sec-head{flex-direction:column;align-items:flex-start} .table-wrap{max-height:420px} th,td{padding:8px 10px}}
 </style>
@@ -322,6 +338,18 @@ footer{text-align:center;color:rgba(255,255,255,.85);padding:16px;font-size:.85r
       </div>
     </section>
     </div>
+<div class="lbx" id="lbx" onclick="if(event.target===this)lbxClose()">
+  <div class="lbx-box">
+    <div class="lbx-bar">
+      <button class="lbx-btn" onclick="lbxClose()" title="关闭">×</button>
+      <span class="lbx-kw" id="lbx-kw"></span>
+      <span class="lbx-cnt" id="lbx-cnt"></span>
+    </div>
+    <div id="lbx-body"></div>
+    <button class="lbx-btn lbx-nav lbx-prev" id="lbx-prev" onclick="lbxGo(-1)">‹</button>
+    <button class="lbx-btn lbx-nav lbx-next" id="lbx-next" onclick="lbxGo(1)">›</button>
+  </div>
+</div>
 <footer>数据来源：千倍素材表 · Ad Set 来源：Sheet2 / 前缀归类 · 更新后请 Ctrl+F5 强刷</footer>
 </div>
 <script>
@@ -359,6 +387,56 @@ function filterRows(id,q){
     tr.style.display=(name.includes(term)||adset.includes(term))?'':'none';
   });
 }
+<script>
+const MEDIA_BASE='https://fss520.github.io/game-reviews/qianbei/media/';
+const MEDIA={"越大越肉2":[{"t":"i","u":"images/i01.webp"}],"全程不課金 體型沒有上限":[{"t":"i","u":"images/i02.webp"}],"贏了全返還1":[{"t":"i","u":"images/i03.webp"}],"零課金 無限放大縮小":[{"t":"i","u":"images/i04.webp"}],"再小也加攻1":[{"t":"i","u":"images/i05.webp"}],"從螞蟻到山2":[{"t":"i","u":"images/i06.webp"}],"千抽福利":[{"t":"i","u":"images/i07.webp"}],"收集弟子":[{"t":"i","u":"images/i08.webp"}],"普攻提升血量":[{"t":"i","u":"images/i09.webp"}],"手速變鑽石2":[{"t":"i","u":"images/i10.webp"}],"size nolimit":[{"t":"i","u":"images/i11.webp"}],"atk heal":[{"t":"i","u":"images/i12.webp"},{"t":"i","u":"images/i13.webp"}],"grow hp":[{"t":"i","u":"images/i14.webp"},{"t":"i","u":"images/i15.webp"}],"grow streak":[{"t":"i","u":"images/i16.webp"}],"shrink atk":[{"t":"i","u":"images/i17.webp"}],"shrink streak":[{"t":"i","u":"images/i18.webp"},{"t":"i","u":"images/i19.webp"},{"t":"i","u":"images/i20.webp"},{"t":"i","u":"images/i21.webp"}],"start gem":[{"t":"i","u":"images/i22.webp"}],"nolimit":[{"t":"i","u":"images/i23.webp"}],"砸金豬":[{"t":"i","u":"images/i24.webp"}],"IP福利":[{"t":"i","u":"images/i25.webp"}],"越小越强":[{"t":"i","u":"images/i26.webp"}],"弟子选择":[{"t":"i","u":"images/i27.webp"}],"福利梗图":[{"t":"i","u":"images/i28.webp"}],"分支攻略":[{"t":"i","u":"images/i29.webp"}],"手速变钻":[{"t":"i","u":"images/i30.webp"}],"角色巨大化台北场景":[{"t":"i","u":"images/i31.webp"}],"反伤词条立绘战斗":[{"t":"i","u":"images/i32.webp"}],"登入送角色钻石福利":[{"t":"i","u":"images/i33.webp"}],"福利1亿":[{"t":"i","u":"images/i34.webp"}],"角色缩小数值":[{"t":"i","u":"images/i35.webp"}],"普攻加血战斗":[{"t":"i","u":"images/i36.webp"}],"伪聊天福利":[{"t":"i","u":"images/i37.webp"}],"反伤符文攻略":[{"t":"i","u":"images/i38.webp"}],"变小加伤战斗":[{"t":"i","u":"images/i39.webp"}],"越大越肉":[{"t":"i","u":"images/i40.webp"}],"恭喜获得一亿钻石":[{"t":"i","u":"images/i41.webp"}],"排行榜":[{"t":"i","u":"images/i42.webp"}],"吸血展示":[{"t":"i","u":"images/i43.webp"}],"无限变大":[{"t":"i","u":"images/i44.webp"}],"文字福利":[{"t":"i","u":"images/i45.webp"}],"模仿真人发帖":[{"t":"i","u":"images/i46.webp"}],"谷歌立绘":[{"t":"i","u":"images/i47.webp"}],"ai漫画":[{"t":"i","u":"images/i48.webp"}],"网文小说封面":[{"t":"i","u":"images/i49.webp"}],"梗图广告":[{"t":"i","u":"images/i50.webp"}],"五星":[{"t":"i","u":"images/i51.webp"}],"五星ai":[{"t":"i","u":"images/i52.webp"}],"一拳ai立绘":[{"t":"i","u":"images/i53.webp"}],"模仿谷歌":[{"t":"i","u":"images/i54.webp"}],"五星单角色":[{"t":"i","u":"images/i55.webp"}],"ai真人封面":[{"t":"i","u":"images/i56.webp"}],"AI动画网文开头加吸血流派推荐":[{"t":"v","u":"videos/v01.mp4"}],"UGC流派解说【变大流】":[{"t":"v","u":"videos/v02.mp4"}],"网文设定加无限血量成长":[{"t":"v","u":"videos/v03.mp4"}],"一拳超人【变小流】":[{"t":"v","u":"videos/v04.mp4"}],"[B测写实片头]AI爽感战斗":[{"t":"v","u":"videos/v05.mp4"}],"[B测动画片头]AI爽感战斗":[{"t":"v","u":"videos/v06.mp4"}],"AI鄙视链单英雄推荐":[{"t":"v","u":"videos/v07.mp4"}],"流派推荐【反伤流】":[{"t":"v","u":"videos/v08.mp4"}],"AI网文千倍返还系统":[{"t":"v","u":"videos/v09.mp4"}],"一亿钻石福利推荐":[{"t":"v","u":"videos/v10.mp4"}],"[无限变大流] AI天赋鉴定":[{"t":"v","u":"videos/v11.mp4"}],"反转福利迭代":[{"t":"v","u":"videos/v12.mp4"}],"谷歌五星背书":[{"t":"v","u":"videos/v13.mp4"}]};
+let LBX_ITEMS=[],LBX_IDX=0,LBX_KW='';
+document.querySelectorAll('.mat-name').forEach(el=>{
+  const kw=el.textContent.trim();
+  if(MEDIA[kw]){
+    el.classList.add('has-media');
+    const t=document.createElement('span');
+    t.className='m-tag';
+    t.textContent=MEDIA[kw].some(m=>m.t==='v')?'▶ 预览':'🖼 预览';
+    el.appendChild(t);
+    el.addEventListener('click',()=>lbxOpen(kw));
+  }
+});
+function lbxOpen(kw){
+  LBX_KW=kw;LBX_ITEMS=MEDIA[kw];LBX_IDX=0;
+  document.getElementById('lbx').classList.add('open');
+  document.body.style.overflow='hidden';
+  lbxShow();
+}
+function lbxClose(){
+  document.getElementById('lbx').classList.remove('open');
+  document.getElementById('lbx-body').innerHTML='';
+  document.body.style.overflow='';
+}
+function lbxGo(d){
+  LBX_IDX=(LBX_IDX+d+LBX_ITEMS.length)%LBX_ITEMS.length;
+  lbxShow();
+}
+function lbxShow(){
+  const m=LBX_ITEMS[LBX_IDX],body=document.getElementById('lbx-body');
+  document.getElementById('lbx-kw').textContent=LBX_KW;
+  document.getElementById('lbx-cnt').textContent=LBX_ITEMS.length>1?(LBX_IDX+1)+' / '+LBX_ITEMS.length:'';
+  document.getElementById('lbx-prev').style.display=LBX_ITEMS.length>1?'':'none';
+  document.getElementById('lbx-next').style.display=LBX_ITEMS.length>1?'':'none';
+  if(m.t==='v'){
+    body.innerHTML='<video class="lbx-media" src="'+MEDIA_BASE+m.u+'" controls autoplay playsinline></video>';
+  }else{
+    body.innerHTML='<img class="lbx-media" src="'+MEDIA_BASE+m.u+'" alt="'+LBX_KW+'">';
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('lbx').classList.contains('open'))return;
+  if(e.key==='Escape')lbxClose();
+  if(e.key==='ArrowLeft')lbxGo(-1);
+  if(e.key==='ArrowRight')lbxGo(1);
+});
+</script>
+
 switchMain('purchase');
 </script>
 </body>
