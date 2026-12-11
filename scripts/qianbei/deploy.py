@@ -3,6 +3,7 @@
 import subprocess
 import json
 import base64
+import hashlib
 import urllib.request
 import sys
 import os
@@ -79,21 +80,34 @@ def main():
 
     files = collect_files()
 
-    # 2. 读取页面文件并创建 blob
+    # 2. 读远端树（recursive），本地算 git blob sha 对比——只上传有变化的文件
+    head_commit = api(token, "GET", f"/repos/{REPO}/git/commits/{head_sha}")
+    remote = api(token, "GET", f"/repos/{REPO}/git/trees/{head_commit['tree']['sha']}?recursive=1")
+    remote_sha = {e["path"]: e["sha"] for e in remote.get("tree", []) if e.get("type") == "blob"}
+
     tree_items = []
+    skipped = 0
     for local_path, remote_path in files:
         with open(local_path, "rb") as f:
             content = f.read()
-        print(f"本地文件: {local_path} ({len(content)} 字节) -> {remote_path}")
+        local_sha = hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest()
+        if remote_sha.get(remote_path) == local_sha:
+            skipped += 1
+            continue
+        print(f"上传: {remote_path} ({len(content)} 字节)")
         blob = api(token, "POST", f"/repos/{REPO}/git/blobs", {
             "content": base64.b64encode(content).decode(),
             "encoding": "base64",
         })
         tree_items.append({"path": remote_path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+    print(f"共 {len(files)} 个文件，{skipped} 个无变化跳过，{len(tree_items)} 个上传")
+
+    if not tree_items:
+        print("内容无变化，跳过提交")
+        return
 
     # 3. 创建 tree（保留原有内容，只新增/更新文件）
     #    注意：base_tree 必须是 tree 的 sha（GitHub 不接受 commit sha，会 404）
-    head_commit = api(token, "GET", f"/repos/{REPO}/git/commits/{head_sha}")
     tree = api(token, "POST", f"/repos/{REPO}/git/trees", {
         "base_tree": head_commit["tree"]["sha"],
         "tree": tree_items,
