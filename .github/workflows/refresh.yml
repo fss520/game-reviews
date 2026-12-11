@@ -1,0 +1,31 @@
+name: qianbei-refresh
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 */2 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas openpyxl
+      - name: 拉取AF数据→付费用户指标→重建→部署
+        env:
+          AF_MCP_TOKEN: ${{ secrets.AF_MCP_TOKEN }}
+          AF_API_TOKEN: ${{ secrets.AF_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd scripts/qianbei
+          python af_pull.py
+          python af_payer_cohort.py
+          python build.py
+          python deploy.py
