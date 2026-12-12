@@ -16,6 +16,7 @@ BASE_FILES = [
     # 数据快照回写脚本目录（本地/Actions 共用，数据不可替代重建时用）
     (os.path.join(BASE_DIR, "af_data.json"), "scripts/qianbei/af_data.json"),
     (os.path.join(BASE_DIR, "payer_cohort.json"), "scripts/qianbei/payer_cohort.json"),
+    (os.path.join(BASE_DIR, "af_materials.json"), "scripts/qianbei/af_materials.json"),
 ]
 ONLINE_MEDIA_DIR = os.path.join(BASE_DIR, "qianbei_online_media")
 BRANCH_CANDIDATES = ["gh-pages", "main", "master"]
