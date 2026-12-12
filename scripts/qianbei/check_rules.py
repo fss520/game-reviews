@@ -1,0 +1,79 @@
+# 千倍日报页面「不可变规则」断言 —— build.py 每次改动后必跑
+# 任一规则丢失 → FAIL 并指明哪条，防回归
+import json
+import os
+import re
+import sys
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+html = open(os.path.join(BASE, "roi_dashboard.html"), encoding="utf-8").read()
+fails = []
+
+
+def check(name, ok, detail=""):
+    print(("✅" if ok else "❌"), name, ("— " + detail if detail else ""))
+    if not ok:
+        fails.append(name)
+
+
+# ── 数据（解析页面内嵌 JSON） ──
+m = re.search(r"const CHART_DEFS = (\[.*?\]);\n", html, re.S)
+charts = json.loads(m.group(1)) if m else []
+weighted = [ds for ch in charts for ds in ch["datasets"]
+            if ds.get("label") in ("加权", "Purchase", "Install", "总计")]
+
+# ── 规则 1：加权线样式 = 白心点 + partialFrom（未跑完虚线机制）──
+check("加权线白心点(pointBackgroundColor=#ffffff)",
+      all(ds.get("pointBackgroundColor") == "#ffffff" for ds in weighted) and len(weighted) >= 6,
+      f"{sum(1 for ds in weighted if ds.get('pointBackgroundColor') == '#ffffff')}/{len(weighted)}")
+check("加权线带 partialFrom（未跑完转虚线）",
+      all("partialFrom" in ds for ds in weighted) and len(weighted) > 0)
+check("前端含 partialFrom→borderDash 转换",
+      "ds.segment" in html and "borderDash" in html)
+
+# ── 规则 2：表格两种"未完成"标记分离、加权行禁黄色块 ──
+check("分日行黄底单元格保留(td.partial)",
+      "td.partial{background:#fff7ed" in html)
+check("加权行未跑完=灰虚线底(td.w-partial)",
+      "td.w-partial{" in html and "border-bottom:2px dashed #9ca3af" in html)
+wtbody = re.search(r"<tr style='background:#f8f9fa;font-weight:700'><td>加权</td>.*?</tr>", html)
+check("加权行无黄色底格",
+      wtbody is not None and "number partial" not in wtbody.group(0))
+
+# ── 规则 3：布局与结构 ──
+check("走势图 2×2 网格", "repeat(2,minmax(0,1fr))" in html)
+check("四张走势图齐全", len(charts) == 4, f"{len(charts)}/4")
+check("核心指标在留存衰减卡片之后",
+      html.find("买量核心指标") > html.find("付费用户留存与衰减"))
+check("出现『合并计划/分计划』字样", "合并计划" not in html and "分计划" not in html)
+
+# ── 规则 4：留存命名与付费用户口径 ──
+labels = [c for ch in charts if ch.get("id") == "retChart" for c in ch["labels"]]
+check("留存档名：次留开头、次档为三留（无二留）",
+      bool(labels) and labels[0] == "次留" and labels[1] == "三留")
+check("付费用户留存与衰减在一张卡里", "付费用户留存与衰减" in html)
+check("付费用户 LTV 大卡片存在", "付费用户 · LTV" in html)
+
+# ── 规则 5：核心指标列与总收入 ──
+need_cols = ["消耗", "AF激活", "AF注册", "激活成本", "付费设备数", "付费率", "付费收入", "广告收入", "总收入", "ROI"]
+hdr = re.search(r"买量核心指标</h2>\s*<table><thead><tr>(.*?)</tr>", html, re.S)
+missing = [c for c in need_cols if not hdr or c not in hdr.group(1)]
+check("买量核心指标 10 列齐全（含总收入）", not missing, ("缺:" + ",".join(missing)) if missing else "")
+check("顶部汇总卡含总收入", "总收入" in html.split("%SECTIONS%")[0] or html.count("总收入") >= 2)
+
+# ── 规则 6：刷新按钮与隧道入口 ──
+check("刷新按钮存在", 'id="refreshBtn"' in html)
+check("入口发现逻辑(隧道优先+本机兜底)", "refresh_endpoint.json" in html and "127.0.0.1:8851" in html)
+check("刷新完成自动重载(90s)", "setTimeout(()=>location.reload(), 90000)" in html)
+
+# ── 规则 7：hover 可读性 ──
+check("plan-tag hover 保持深底白字", "tr:hover td.plan-tag{background:#64748b}" in html)
+check("plan-tag 底色深灰(非黄色)", "background:#64748b}" in html)
+
+print()
+if fails:
+    print(f"FAIL: {len(fails)} 条规则丢失:")
+    for f in fails:
+        print("  -", f)
+    sys.exit(1)
+print(f"ALL PASS（{0} 条丢失）")
