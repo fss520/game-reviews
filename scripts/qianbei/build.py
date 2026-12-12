@@ -838,7 +838,7 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
     # 走势图表（留存图在 build() 里由 payer_cohort 里程碑口径生成后追加）
     charts = [
         chart_cfg("ltvChart", "付费LTV（USD）", total_cs, "ltv", ""),
-        chart_cfg("multChart", "付费LTV倍率", total_cs, "multiple", ""),
+        {**chart_cfg("multChart", "付费LTV倍率", total_cs, "multiple", ""), "ymin": 1},
     ]
     # ROI 图：与其他三张同维度（按买量日 + 加权虚线），不再分 Purchase/Install
     charts.append(chart_cfg("roiCmpChart", "ROI（（充值+广告收入）÷ 消耗）", total_cs, "roi", "%"))
@@ -1145,7 +1145,7 @@ CHART_DEFS.forEach(def=>{
                 tooltip:{callbacks:{label:(ctx)=>ctx.dataset.label+': '+(ctx.parsed.y===null?'—':ctx.parsed.y+def.suffix)}}
             },
             scales:{
-                y:{beginAtZero:true, grid:{color:'rgba(0,0,0,.05)'}, ticks:{callback:v=>Number(v).toFixed(def.decimals)+def.suffix}},
+                y:{beginAtZero:!def.ymin, min:def.ymin ?? undefined, grid:{color:'rgba(0,0,0,.05)'}, ticks:{callback:v=>Number(v).toFixed(def.decimals)+def.suffix}},
                 x:{grid:{display:false}}
             }
         }

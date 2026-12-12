@@ -307,7 +307,8 @@ def main():
     ensure_master()
     tpl = open(MASTER, encoding="utf-8").read()
     head = tpl.split('<div class="cards">')[0]
-    tail = tpl[tpl.index("<script>"):]
+    # 尾部必须含 footer + 容器闭合 + 灯箱 modal + 全量 JS（之前从 <script> 切会丢 modal！）
+    tail = tpl[tpl.index("<footer>"):]
     tail = REFRESH_JS + tail
 
     af = json.load(open(AF_JSON, encoding="utf-8"))["ads"]
@@ -361,6 +362,14 @@ def main():
         body_parts.append(f'<div class="main-content" id="main-{beh}" style="display:{disp}">{secs}    </div>')
 
     out = head + "\n".join(body_parts) + tail
+    # 结构断言（防再丢件）：任一缺失直接失败，不产出页面
+    must = ['id="modal"', 'id="refreshBtn"', "function openImage", "function openVideo",
+            "function switchMain", "<footer>", "千倍素材分析报表"]
+    missing = [m for m in must if m not in out]
+    if missing:
+        raise SystemExit(f"构建自检失败，缺少结构件: {missing}")
+    if out.count('id="refreshBtn"') != 1:
+        raise SystemExit("构建自检失败：refreshBtn 数量 != 1")
     with open(OUT, "w", encoding="utf-8", newline="\r\n") as f:
         f.write(out)
     print(f"已重建 {OUT}")
