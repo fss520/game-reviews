@@ -194,28 +194,7 @@ def main():
                 for n in range(SHOW_DAYS):
                     s["ad_revenue"][n] = round(rev, 4)
 
-    # retention_users（付费用户口径）：优先 payer_cohort.json，其次 carry-over 旧 af_data
-    pj = os.path.join(BASE, "payer_cohort.json")
-    ret_src = None
-    if os.path.exists(pj):
-        p = json.load(open(pj, encoding="utf-8"))
-        ret_src = p.get("retention_users_total")
-    if not ret_src and os.path.exists(OUT):
-        old = json.load(open(OUT, encoding="utf-8"))
-        ret_src = {}
-        for d, behs in old.get("data", {}).items():
-            agg = {}
-            for beh, s in behs.items():
-                for k, v in s.get("retention_users", {}).items():
-                    a = agg.setdefault(str(k), [0, 0])
-                    a[0] += v[0]; a[1] += v[1]
-            ret_src[d] = agg
-    if ret_src:
-        for d in data:
-            if d in ret_src:
-                # 统一放进 purchase 桶，make_total 自动汇总（其余桶无留存）
-                ensure(d, "purchase")["retention_users"] = {int(k): v for k, v in ret_src[d].items()}
-
+    # 注：付费用户留存不再走 af_data（旧链路有脏数据），留存/衰减统一由 build.py 直接读 payer_cohort.json
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"start": START, "end": END, "tz": "UTC", "source": "af_mcp",
                    "note": "看板口径(Facebook Ads, UTC cohort)；retention_users=付费用户口径(af_payer_cohort)",

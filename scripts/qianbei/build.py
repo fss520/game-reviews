@@ -622,73 +622,125 @@ def retention_chart_cfg(canvas_id, title, cohorts):
     }
 
 
+RET_MILESTONES = [("次留", 1), ("三留", 2), ("四留", 3), ("七留", 6), ("十四留", 13), ("三十留", 29)]
+
 def build_payer_section():
-    """付费用户深度（合并所有买量计划，不分 install/purchase）"""
+    """付费用户留存与衰减卡 + 留存走势图（行业标准里程碑，数据源 af_payer_cohort 原始事件）
+    规则：衰减目标档未完整过完今天 → 不展示（不出现 100%）；留存当天未跑完用灰字。
+    返回 (section_html, chart_def)"""
     import os
+    from datetime import date as _d, timedelta
     pj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "payer_cohort.json")
     if not os.path.exists(pj):
-        return "", False
+        return "", None
     data = json.load(open(pj, encoding="utf-8"))
     rows = data["rows"]
-    end = data.get("end", "")
-    from datetime import date as _d, timedelta
+    today = REPORT_DATE.strftime("%Y-%m-%d")
 
-    def is_partial(cohort_date, off):
+    def target(cohort_date, off):
         yy, mm, dd = map(int, cohort_date.split("-"))
-        return (_d(yy, mm, dd) + timedelta(days=off)).isoformat() >= end
+        return (_d(yy, mm, dd) + timedelta(days=off)).isoformat()
 
-    def cell(v, partial, kind="pct", good=None):
+    def pct(v, partial=False):
         if v is None:
             return "<td>—</td>"
-        cls = ""
-        if kind == "pct":
-            txt = f"{v*100:.1f}%"
-            if good == "ret":
-                cls = "positive" if v >= 0.6 else ("warning" if v >= 0.4 else "negative")
-        elif kind == "money":
-            txt = f"{v:.2f}"
-        else:
-            txt = f"{v:.2f}"
-            if good == "mult":
-                cls = "positive" if v >= 1 else "negative"
-        if partial:
-            cls = (cls + " partial-soft").strip()
-        return f"<td class='{cls}'>{txt}</td>"
+        cls = "number partial-soft" if partial else "number"
+        return f"<td class='{cls}'>{v*100:.1f}%</td>"
 
-    points = [("1", "次留", 1), ("2", "三留", 2), ("3", "四留", 3), ("7", "七留", 6)]
-    # 表1：付费用户LTV
-    t2 = ["<tr><th>买量日</th><th>LTV0<br>(当天)</th>"]
-    t2 += [f"<th>{n}LTV<br>+{off}天累计</th>" for _, n, off in points]
-    t2.append("</tr>")
+    newest = rows[-1]["date"] if rows else None
+
+    # ── 留存表 ──
+    thead = "<tr><th>买量日</th>" + "".join(f"<th>{n}</th>" for n, _ in RET_MILESTONES) + "</tr>"
+    body = ""
     for r in rows:
-        tds = [f"<td class='date'>{r['date']}</td>", cell(r.get("ltv0"), False, "money")]
-        for label, _, off in points:
-            tds.append(cell(r["ltv"].get(label), is_partial(r["date"], off), "money"))
-        t2.append("<tr>" + "".join(tds) + "</tr>")
-    # 表2：LTV倍率
-    t3 = ["<tr><th>买量日</th><th>倍率0</th>"]
-    t3 += [f"<th>倍率{n}<br>+{off}天</th>" for _, n, off in points]
-    t3.append("</tr>")
+        tds = f"<td class='date'>{r['date']}</td>"
+        for name, off in RET_MILESTONES:
+            tds += pct(r["ret"].get(name), target(r["date"], off) == today)
+        body += f"<tr>{tds}</tr>"
+    wtd = ""
+    for name, off in RET_MILESTONES:
+        num = sum(r["ret"][name] * r["payers"] for r in rows if r["ret"].get(name) is not None)
+        den = sum(r["payers"] for r in rows if r["ret"].get(name) is not None)
+        v = num / den if den else None
+        incomplete = v is not None and newest and target(newest, off) >= today
+        wtd += pct(v, False).replace("class='number'", "class='number w-partial'" if incomplete else "class='number'") \
+            if v is not None else "<td>—</td>"
+    body += f"<tr style='background:#f8f9fa;font-weight:700'><td>加权</td>{wtd}</tr>"
+
+    # ── 衰减表（行业阶梯：次留→三留→七留→十四留→三十留；目标档未过完 → —） ──
+    LADDER = [m for m in RET_MILESTONES if m[0] != "四留"]
+    pairs = list(zip(LADDER, LADDER[1:]))
+    dthead = "<tr><th>买量日</th>" + "".join(f"<th>{a}→{b}</th>" for (a, _), (b, _) in pairs) + "</tr>"
+    dbody = ""
     for r in rows:
-        tds = [f"<td class='date'>{r['date']}</td>", "<td>1.00</td>"]
-        for label, _, off in points:
-            tds.append(cell(r["mult"].get(label), is_partial(r["date"], off), "mult", "mult"))
-        t3.append("<tr>" + "".join(tds) + "</tr>")
+        tds = f"<td class='date'>{r['date']}</td>"
+        for (a, _), (b, offb) in pairs:
+            if target(r["date"], offb) >= today:
+                tds += "<td>—</td>"
+                continue
+            ra, rb = r["ret"].get(a), r["ret"].get(b)
+            d = (ra - rb) / ra if (ra and rb is not None and ra > 0) else None
+            tds += pct(d) if d is not None else "<td>—</td>"
+        dbody += f"<tr>{tds}</tr>"
+    wdtd = ""
+    for (a, offa), (b, offb) in pairs:
+        ra_n = sum(r["ret"][a] * r["payers"] for r in rows
+                   if r["ret"].get(a) is not None and r["ret"].get(b) is not None and target(r["date"], offb) < today)
+        rb_n = sum(r["ret"][b] * r["payers"] for r in rows
+                   if r["ret"].get(a) is not None and r["ret"].get(b) is not None and target(r["date"], offb) < today)
+        den = sum(r["payers"] for r in rows
+                  if r["ret"].get(a) is not None and r["ret"].get(b) is not None and target(r["date"], offb) < today)
+        d = (ra_n - rb_n) / ra_n if (den and ra_n) else None
+        incomplete = d is not None and newest and target(newest, offb) >= today
+        wdtd += pct(d, False).replace("class='number'", "class='number w-partial'" if incomplete else "class='number'") \
+            if d is not None else "<td>—</td>"
+    dbody += f"<tr style='background:#f8f9fa;font-weight:700'><td>加权</td>{wdtd}</tr>"
 
     section = f"""
     <div class="section">
-        <h2 class="section-title">💎 付费用户 · LTV（USD/付费用户，累计内购）</h2>
-        <table>{''.join(t2)}</table>
-    </div>
-    <div class="section">
-        <h2 class="section-title">📊 付费用户 · LTV 倍率（基准 = 买量日当天）</h2>
-        <table>{''.join(t3)}</table>
-    </div>
-    <div class="note" style="margin-top:0">
-        💡 <b>口径</b>：cohort = 当天 Facebook Ads 买量激活设备（不分 install/purchase 计划）；付费用户 = 该批设备中累计发生过 ≥1 次内购；
-        付费用户LTVn = 买量日起 n 天累计内购 ÷ 付费人数；倍率n = 其 ÷ 买量日当天LTV。<b>灰色字 = 目标日数据尚未跑完</b>（随时间自动补全）。
+        <h2 class="section-title">💎 付费用户留存与衰减</h2>
+        <div class="ret-grid">
+            <div>
+                <div class="sub-title">付费用户留存（里程碑）</div>
+                <table><thead>{thead}</thead><tbody>{body}</tbody></table>
+            </div>
+            <div>
+                <div class="sub-title">留存衰减率（行业里程碑对比）</div>
+                <table><thead>{dthead}</thead><tbody>{dbody}</tbody></table>
+            </div>
+        </div>
     </div>"""
-    return section, True
+
+    # ── 留存走势图（里程碑口径；加权贵黑：实心=最新买量日该档已跑完） ──
+    colors = ["#667eea", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6"]
+    datasets = []
+    for i, r in enumerate(rows):
+        datasets.append({
+            "label": r["date"],
+            "data": [r["ret"].get(n) * 100 if r["ret"].get(n) is not None else None for n, _ in RET_MILESTONES],
+            "borderColor": colors[i % len(colors)],
+            "backgroundColor": "transparent",
+            "tension": 0.35, "pointRadius": 0, "pointHoverRadius": 4,
+            "spanGaps": False, "borderWidth": 1.2, "fill": False,
+        })
+    wdata = []
+    for n, off in RET_MILESTONES:
+        num = sum(r["ret"][n] * r["payers"] for r in rows if r["ret"].get(n) is not None)
+        den = sum(r["payers"] for r in rows if r["ret"].get(n) is not None)
+        wdata.append(round(num / den * 100, 2) if den else None)
+    pbg = ["#1f2937" if (newest and target(newest, off) < today) else "#ffffff" for _, off in RET_MILESTONES]
+    datasets.append({
+        "label": "加权", "data": wdata,
+        "borderColor": "#1f2937", "backgroundColor": "#1f2937",
+        "borderDash": [6, 4],
+        "tension": 0.35, "pointRadius": 5, "spanGaps": False, "borderWidth": 3,
+        "pointStyle": "rectRot",
+        "pointBackgroundColor": pbg, "pointBorderColor": "#1f2937", "pointBorderWidth": 2,
+        "order": 1,
+    })
+    chart = {"id": "retChart", "title": "付费用户留存", "suffix": "%", "decimals": 1,
+             "labels": [n for n, _ in RET_MILESTONES], "datasets": datasets}
+    return section, chart
 
 
 def weighted_series(cs, key):
@@ -746,7 +798,7 @@ def metric_rows_by_plan(date_map, plans):
                     + roi_cell(latest(c["roi"]))
                 )
             date_td = f"<td class='date' rowspan='{len(plans)}' style='vertical-align:middle'>{d}</td>" if first else ""
-            rows.append(f"<tr>{date_td}<td class='plan-tag'>{pname}</td>{tds}</tr>")
+            rows.append(f"<tr>{date_td}<td><span class='plan-tag {pname}'>{pname}</span></td>{tds}</tr>")
             first = False
     # 各计划总计
     for pname, cs in plans:
@@ -765,7 +817,7 @@ def metric_rows_by_plan(date_map, plans):
             f"<td class='number' style='font-weight:700'>{lr + la:,.2f}</td>"
             + roi_cell(wroi)
         )
-        rows.append(f"<tr style='background:#f8f9fa;font-weight:700'><td>总计</td><td class='plan-tag'>{pname}</td>{tds}</tr>")
+        rows.append(f"<tr style='background:#f8f9fa;font-weight:700'><td>总计</td><td><span class='plan-tag {pname}'>{pname}</span></td>{tds}</tr>")
     return "\n".join(rows)
 
 
@@ -781,11 +833,10 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
         for c in cs:
             date_map[c["date"]][pname] = c
 
-    # 走势图表
+    # 走势图表（留存图在 build() 里由 payer_cohort 里程碑口径生成后追加）
     charts = [
-        chart_cfg("ltvChart", "付费LTV（USD/人）", total_cs, "ltv", ""),
+        chart_cfg("ltvChart", "付费LTV（USD）", total_cs, "ltv", ""),
         chart_cfg("multChart", "付费LTV倍率", total_cs, "multiple", ""),
-        retention_chart_cfg("retChart", "付费用户留存", total_cs),
     ]
     # ROI 对比图：三条加权线
     roi_datasets = []
@@ -806,9 +857,6 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
     charts.append({"id": "roiCmpChart", "title": "ROI 对比（Purchase / Install / 总计，加权）", "suffix": "%", "decimals": 0,
                    "labels": [f"day{i}" for i in range(SHOW_DAYS)], "datasets": roi_datasets})
 
-    ret_rows, ret_labels = retention_rows(total_cs)
-    dec_rows, dec_labels = decay_rows(total_cs)
-
     sections = f"""
         <div class="section">
             <h2 class="section-title">📈 核心走势</h2>
@@ -820,7 +868,7 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
             </div>
         </div>
         <div class="section">
-            <h2 class="section-title">💰 付费LTV（USD/人）</h2>
+            <h2 class="section-title">💰 付费LTV（USD）</h2>
             <table><thead><tr><th>买量日</th>{day_heads}</tr></thead>
             <tbody>{table_rows(total_cs, "ltv", lambda v: f"{v:.3f}")}</tbody></table>
         </div>
@@ -831,17 +879,20 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
         </div>
         %PAYER%
         <div class="section">
-            <h2 class="section-title">💎 付费用户留存与衰减</h2>
-            <div class="sub-title">付费用户留存</div>
-            <table><thead><tr><th>买量日</th>{"".join(f"<th>{l}</th>" for l in ret_labels)}</tr></thead>
-            <tbody>{ret_rows}</tbody></table>
-            <div class="sub-title" style="margin-top:16px">付费用户留存衰减率（相邻两档）</div>
-            <table><thead><tr><th>买量日</th>{"".join(f"<th>{l}</th>" for l in dec_labels)}</tr></thead>
-            <tbody>{dec_rows}</tbody></table>
-        </div>
-        <div class="section">
             <h2 class="section-title">📋 买量核心指标</h2>
-            <table><thead><tr><th>买量日</th><th>计划</th><th>消耗</th><th>AF激活</th><th>AF注册</th><th>激活成本</th><th>付费设备数</th><th>付费率</th><th>付费收入</th><th>广告收入</th><th>总收入</th><th>ROI</th></tr></thead>
+            <table class="mkt"><thead>
+                <tr>
+                    <th rowspan="2">买量日</th><th rowspan="2">计划</th>
+                    <th colspan="4" class="grp-g">规模与成本</th>
+                    <th colspan="3" class="grp-g">付费表现</th>
+                    <th colspan="3" class="grp-g">收入回收</th>
+                </tr>
+                <tr>
+                    <th>消耗</th><th>AF激活</th><th>AF注册</th><th>激活成本</th>
+                    <th>付费设备数</th><th>付费率</th><th>付费收入</th>
+                    <th>广告收入</th><th>总收入</th><th>ROI</th>
+                </tr>
+            </thead>
             <tbody>{metric_rows_by_plan(date_map, plans)}</tbody></table>
         </div>
     """
@@ -860,8 +911,10 @@ def build():
     data_json = json.dumps(views, ensure_ascii=False)
 
     dash_sections, charts = build_dashboard(total_cohorts, install_cohorts, purchase_cohorts)
-    # 2026-12-12：按用户要求删除「付费用户·LTV」(ARPPU) 区块；af_payer_cohort 仍保留（付费留存数据源）
-    sections = dash_sections.replace("%PAYER%", "")
+    payer_html, payer_chart = build_payer_section()
+    sections = dash_sections.replace("%PAYER%", payer_html)
+    if payer_chart:
+        charts.append(payer_chart)
 
     charts_js = ",".join(json.dumps(c, ensure_ascii=False) for c in charts)
 
@@ -938,7 +991,12 @@ td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#b6
 .checkpop{display:inline-block;color:#10b981;font-weight:700;animation:pop .45s ease-out}
 @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
 .plan-tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;color:#fff;background:#64748b}
-tr:hover td.plan-tag{background:#64748b}
+.plan-tag.Purchase,.plan-tag.Purchase:hover{background:#667eea}
+.plan-tag.Install,.plan-tag.Install:hover{background:#10b981}
+.plan-tag.总计,.plan-tag.总计:hover{background:#f59e0b}
+.ret-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1000px){.ret-grid{grid-template-columns:1fr}}
+.mkt th.grp-g{background:#eef1f6;color:#667eea;text-align:center;font-size:.74rem;letter-spacing:.5px;padding:6px 4px;border-bottom:1px solid #dfe5ee}
 .sub-title{font-size:.92rem;font-weight:600;color:#555;margin:4px 0 8px}
 .note{background:#fffbeb;border-left:4px solid #f59e0b;border-radius:8px;padding:12px 14px;margin-bottom:22px;font-size:.88rem;color:#666;line-height:1.6}
 .explain{background:#f8f9fa;border-radius:10px;padding:14px 18px;font-size:.88rem;color:#666;line-height:1.7}

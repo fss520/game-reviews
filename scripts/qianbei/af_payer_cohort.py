@@ -17,7 +17,8 @@ TOKEN = os.environ.get("AF_API_TOKEN") or open(os.path.join(BASE, "af_api_token.
 APP = "com.prismacloud.momo.tc"
 START = "2026-12-07"
 END = date.today().isoformat()  # 本机时区（上海）
-RET_POINTS = [("1", 1), ("2", 2), ("3", 3), ("7", 6)]  # (标签, 偏移天数)：次留+1 / 三留+2 / 四留+3 / 七留+6（需求方口径：12-07 cohort 次留看 12-08）
+RET_POINTS = [("次留", 1), ("三留", 2), ("四留", 3), ("七留", 6), ("十四留", 13), ("三十留", 29)]
+# (标签, 偏移天数)：行业里程碑（需求方口径：12-07 cohort 次留看 12-08）
 CACHE = os.path.join(BASE, "af_cache")
 OUT = os.path.join(BASE, "payer_cohort.json")
 
@@ -189,10 +190,9 @@ def main():
     print(f"已写 {OUT}")
     for r in result:
         print(r["date"], "激活", r["installs"], "付费", r["payers"],
-              "次留", None if r["ret"]["1"] is None else f"{r['ret']['1']*100:.1f}%",
-              "三留", None if r["ret"]["2"] is None else f"{r['ret']['2']*100:.1f}%",
-              "LTV0", None if r["ltv0"] is None else f"${r['ltv0']:.2f}",
-              "倍率3", None if r["mult"]["3"] is None else f"{r['mult']['3']:.2f}")
+              "次留", None if r["ret"].get("次留") is None else f"{r['ret']['次留']*100:.1f}%",
+              "三留", None if r["ret"].get("三留") is None else f"{r['ret']['三留']*100:.1f}%",
+              "七留", None if r["ret"].get("七留") is None else f"{r['ret']['七留']*100:.1f}%")
 
 
 if __name__ == "__main__":

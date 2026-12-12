@@ -62,18 +62,23 @@ check("走势图 2×2 网格", "repeat(2,minmax(0,1fr))" in html)
 check("四张走势图齐全", len(charts) == 4, f"{len(charts)}/4")
 check("核心指标在留存衰减卡片之后",
       html.find("买量核心指标") > html.find("付费用户留存与衰减"))
+check("核心指标分组表头(规模与成本/付费表现/收入回收)", "规模与成本" in html and "grp-g" in html)
+check("LTV 标题单位只写 USD（无 /人）", "付费LTV（USD）" in html and "付费LTV（USD/人）" not in html)
 check("出现『合并计划/分计划』字样", "合并计划" not in html and "分计划" not in html)
 
-# ── 规则 4：留存命名与付费用户口径 ──
+# ── 规则 4：留存命名、里程碑衰减、付费用户口径 ──
 labels = [c for ch in charts if ch.get("id") == "retChart" for c in ch["labels"]]
 check("留存档名：次留开头、次档为三留（无二留）",
       bool(labels) and labels[0] == "次留" and labels[1] == "三留")
 check("付费用户留存与衰减在一张卡里", "付费用户留存与衰减" in html)
+check("留存/衰减卡为左右并排(ret-grid)", "ret-grid" in html)
+check("衰减只列行业里程碑(次留→三留/三留→七留/七留→十四留/十四留→三十留)",
+      "次留→三留" in html and "三留→七留" in html and "七留→十四留" in html and "十四留→三十留" in html)
 check("付费用户·LTV(ARPPU)表已移除（2026-12-12 用户要求）", "付费用户 · LTV" not in html)
 
 # ── 规则 5：核心指标列与总收入 ──
 need_cols = ["消耗", "AF激活", "AF注册", "激活成本", "付费设备数", "付费率", "付费收入", "广告收入", "总收入", "ROI"]
-hdr = re.search(r"买量核心指标</h2>\s*<table><thead><tr>(.*?)</tr>", html, re.S)
+hdr = re.search(r"买量核心指标</h2>\s*<table[^>]*><thead>(.*?)</thead>", html, re.S)
 missing = [c for c in need_cols if not hdr or c not in hdr.group(1)]
 check("买量核心指标 10 列齐全（含总收入）", not missing, ("缺:" + ",".join(missing)) if missing else "")
 check("顶部汇总卡含总收入", "总收入" in html.split("%SECTIONS%")[0] or html.count("总收入") >= 2)
@@ -84,7 +89,10 @@ check("入口发现逻辑(隧道优先+本机兜底)", "refresh_endpoint.json" i
 check("刷新完成自动重载(90s)", "setTimeout(()=>location.reload(), 90000)" in html)
 
 # ── 规则 7：hover 可读性 ──
-check("plan-tag hover 保持深底白字", "tr:hover td.plan-tag{background:#64748b}" in html)
+check("计划标签三色系 + hover 不被行底色冲掉",
+      "plan-tag.Purchase,.plan-tag.Purchase:hover{background:#667eea}" in html
+      and "plan-tag.Install,.plan-tag.Install:hover{background:#10b981}" in html
+      and "plan-tag.总计,.plan-tag.总计:hover{background:#f59e0b}" in html)
 check("plan-tag 底色深灰(非黄色)", "background:#64748b}" in html)
 
 print()
