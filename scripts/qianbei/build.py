@@ -384,7 +384,7 @@ def summary_cards(views):
     return f'<div class="summary-cards">{html}</div>'
 
 
-def table_rows(cohorts, key, fmt):
+def table_rows(cohorts, key, fmt, color_fn=None):
     rows = []
     for c in cohorts:
         tds = ""
@@ -392,6 +392,8 @@ def table_rows(cohorts, key, fmt):
             cls = "number"
             if v is not None and i == c.get("partialDay"):
                 cls += " partial"
+            if v is not None and color_fn:
+                cls += " " + color_fn(v)
             disp = fmt(v) if v is not None else "—"
             tds += f"<td class='{cls}'>{disp}</td>"
         rows.append(f"<tr><td class='date'>{c['date']}</td>{tds}</tr>")
@@ -876,6 +878,12 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
             <h2 class="section-title">📊 付费LTV 倍率</h2>
             <table><thead><tr><th>买量日</th>{day_heads}</tr></thead>
             <tbody>{table_rows(total_cs, "multiple", lambda v: f"{v:.2f}")}</tbody></table>
+        </div>
+        <div class="section">
+            <h2 class="section-title">🎯 ROI 进度（充值+广告收入 ÷ 消耗，总计）</h2>
+            <table><thead><tr><th>买量日</th>{day_heads}</tr></thead>
+            <tbody>{table_rows(total_cs, "roi", lambda v: f"{v:.2f}%",
+                               lambda v: "positive" if v >= 100 else ("warning" if v >= 50 else "negative"))}</tbody></table>
         </div>
         %PAYER%
         <div class="section">

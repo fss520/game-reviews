@@ -62,6 +62,9 @@ check("走势图 2×2 网格", "repeat(2,minmax(0,1fr))" in html)
 check("四张走势图齐全", len(charts) == 4, f"{len(charts)}/4")
 check("核心指标在留存衰减卡片之后",
       html.find("买量核心指标") > html.find("付费用户留存与衰减"))
+pos_roi = html.find("ROI 进度")
+check("ROI 进度大卡存在且在倍率之后、留存衰减之前",
+      pos_roi > 0 and html.find("付费LTV 倍率") < pos_roi < html.find("付费用户留存与衰减"))
 check("核心指标分组表头(规模与成本/付费表现/收入回收)", "规模与成本" in html and "grp-g" in html)
 check("LTV 标题单位只写 USD（无 /人）", "付费LTV（USD）" in html and "付费LTV（USD/人）" not in html)
 check("出现『合并计划/分计划』字样", "合并计划" not in html and "分计划" not in html)
