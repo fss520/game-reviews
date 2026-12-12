@@ -190,8 +190,9 @@ def main():
     if ad_from_raw:
         for d, rev in ad_from_raw.items():
             if d in data:
+                s = ensure(d, "purchase")
                 for n in range(SHOW_DAYS):
-                    data[d]["purchase"]["ad_revenue"][n] = round(rev, 4)
+                    s["ad_revenue"][n] = round(rev, 4)
 
     # retention_users（付费用户口径）：优先 payer_cohort.json，其次 carry-over 旧 af_data
     pj = os.path.join(BASE, "payer_cohort.json")
@@ -213,7 +214,7 @@ def main():
         for d in data:
             if d in ret_src:
                 # 统一放进 purchase 桶，make_total 自动汇总（其余桶无留存）
-                data[d]["purchase"]["retention_users"] = {int(k): v for k, v in ret_src[d].items()}
+                ensure(d, "purchase")["retention_users"] = {int(k): v for k, v in ret_src[d].items()}
 
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"start": START, "end": END, "tz": "UTC", "source": "af_mcp",
