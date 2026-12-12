@@ -840,24 +840,8 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
         chart_cfg("ltvChart", "付费LTV（USD）", total_cs, "ltv", ""),
         chart_cfg("multChart", "付费LTV倍率", total_cs, "multiple", ""),
     ]
-    # ROI 对比图：三条加权线
-    roi_datasets = []
-    roi_colors = {"Purchase": "#667eea", "Install": "#10b981", "总计": "#f59e0b"}
-    for pname, cs in plans:
-        npd = newest_partial_day(cs)
-        wser = weighted_series(cs, "roi")
-        pbg = ["#ffffff" if (npd is not None and i >= npd) else roi_colors[pname]
-               for i in range(len(wser))]
-        roi_datasets.append({
-            "label": pname, "data": wser,
-            "borderColor": roi_colors[pname], "backgroundColor": roi_colors[pname],
-            "borderDash": [6, 4],
-            "pointBackgroundColor": pbg, "pointBorderColor": roi_colors[pname],
-            "pointBorderWidth": 2, "pointStyle": "rectRot",
-            "tension": 0.35, "pointRadius": 4, "spanGaps": False, "borderWidth": 2.5,
-        })
-    charts.append({"id": "roiCmpChart", "title": "ROI 对比（Purchase / Install / 总计，加权）", "suffix": "%", "decimals": 0,
-                   "labels": [f"day{i}" for i in range(SHOW_DAYS)], "datasets": roi_datasets})
+    # ROI 图：与其他三张同维度（按买量日 + 加权虚线），不再分 Purchase/Install
+    charts.append(chart_cfg("roiCmpChart", "ROI（充值+广告收入 ÷ 消耗）", total_cs, "roi", "%"))
 
     sections = f"""
         <div class="section">

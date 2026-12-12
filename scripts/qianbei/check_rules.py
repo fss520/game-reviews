@@ -43,7 +43,7 @@ def weighted_point_ok(cid, ds):
 
 
 check("加权线为虚线连接(borderDash=[6,4])",
-      all(ds.get("borderDash") == [6, 4] for _, ds in weighted) and len(weighted) >= 6,
+      all(ds.get("borderDash") == [6, 4] for _, ds in weighted) and len(weighted) >= 4,
       f"{sum(1 for _, ds in weighted if ds.get('borderDash') == [6, 4])}/{len(weighted)}")
 check("加权刻度点=实心(已跑完)/空心(未跑完)黑框方块",
       all(weighted_point_ok(cid, ds) for cid, ds in weighted) and len(weighted) > 0)
