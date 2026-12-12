@@ -548,18 +548,20 @@ def chart_cfg(canvas_id, title, cohorts, key, suffix):
             "order": 2,
         })
     wdata = weighted_line(cohorts, key)
-    # 加权线：黑色实线 + 白心黑框标记；未跑完天段由前端 partialFrom 转成虚线
+    # 加权线：整条黑色虚线连接；刻度点 实心黑方块=该档已跑完，空心黑框=未跑完
+    npd = newest_partial_day(cohorts)
+    pbg = ["#1f2937" if (npd is None or i < npd) else "#ffffff" for i in range(len(wdata))]
     datasets.append({
         "label": "加权",
         "data": wdata,
         "borderColor": "#1f2937",
-        "backgroundColor": "#ffffff",
+        "backgroundColor": "#1f2937",
+        "borderDash": [6, 4],
         "tension": 0.35, "pointRadius": 5, "spanGaps": False, "borderWidth": 2.5,
         "pointStyle": "rectRot",
-        "pointBackgroundColor": "#ffffff",
+        "pointBackgroundColor": pbg,
         "pointBorderColor": "#1f2937",
         "pointBorderWidth": 2,
-        "partialFrom": newest_partial_day(cohorts),
         "order": 1,
     })
     decimals = 1 if key == "ltv" else (0 if key == "roi" else 1)
@@ -596,18 +598,21 @@ def retention_chart_cfg(canvas_id, title, cohorts):
                 retained += c["retention"][n] / 100 * c["activations"]
                 total += c["activations"]
         wdata.append(round(retained / total * 100, 2) if total else None)
+    # 刻度从下标 thr 起为未跑完（留存档 n 从 1 起，完整 iff n < npd）
     npd = newest_partial_day(cohorts)
+    thr = (npd - 1) if npd is not None else None
+    pbg = ["#1f2937" if (thr is None or i < thr) else "#ffffff" for i in range(len(wdata))]
     datasets.append({
         "label": "加权",
         "data": wdata,
         "borderColor": "#1f2937",
-        "backgroundColor": "#ffffff",
+        "backgroundColor": "#1f2937",
+        "borderDash": [6, 4],
         "tension": 0.35, "pointRadius": 5, "spanGaps": False, "borderWidth": 3,
         "pointStyle": "rectRot",
-        "pointBackgroundColor": "#ffffff",
+        "pointBackgroundColor": pbg,
         "pointBorderColor": "#1f2937",
         "pointBorderWidth": 2,
-        "partialFrom": (npd - 1) if npd is not None else None,
         "order": 1,
     })
     return {
@@ -786,13 +791,17 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
     roi_datasets = []
     roi_colors = {"Purchase": "#667eea", "Install": "#10b981", "总计": "#f59e0b"}
     for pname, cs in plans:
+        npd = newest_partial_day(cs)
+        wser = weighted_series(cs, "roi")
+        pbg = ["#ffffff" if (npd is not None and i >= npd) else roi_colors[pname]
+               for i in range(len(wser))]
         roi_datasets.append({
-            "label": pname, "data": weighted_series(cs, "roi"),
-            "borderColor": roi_colors[pname], "backgroundColor": "#ffffff",
-            "pointBackgroundColor": "#ffffff", "pointBorderColor": roi_colors[pname],
-            "pointBorderWidth": 2,
+            "label": pname, "data": wser,
+            "borderColor": roi_colors[pname], "backgroundColor": roi_colors[pname],
+            "borderDash": [6, 4],
+            "pointBackgroundColor": pbg, "pointBorderColor": roi_colors[pname],
+            "pointBorderWidth": 2, "pointStyle": "rectRot",
             "tension": 0.35, "pointRadius": 4, "spanGaps": False, "borderWidth": 2.5,
-            "partialFrom": newest_partial_day(cs),
         })
     charts.append({"id": "roiCmpChart", "title": "ROI 对比（Purchase / Install / 总计，加权）", "suffix": "%", "decimals": 0,
                    "labels": [f"day{i}" for i in range(SHOW_DAYS)], "datasets": roi_datasets})
@@ -851,8 +860,8 @@ def build():
     data_json = json.dumps(views, ensure_ascii=False)
 
     dash_sections, charts = build_dashboard(total_cohorts, install_cohorts, purchase_cohorts)
-    payer_sec, has_payer = build_payer_section()
-    sections = dash_sections.replace("%PAYER%", payer_sec if has_payer else "")
+    # 2026-12-12：按用户要求删除「付费用户·LTV」(ARPPU) 区块；af_payer_cohort 仍保留（付费留存数据源）
+    sections = dash_sections.replace("%PAYER%", "")
 
     charts_js = ",".join(json.dumps(c, ensure_ascii=False) for c in charts)
 
@@ -954,7 +963,7 @@ tr:hover td.plan-tag{background:#64748b}
     %SECTIONS%
 
     <div class="note">
-        💡 <b>空心圆点/黄色底格</b> = 该买量日最新有数的一天，数据尚未跑完；<b>加权虚线段 / 加权行虚线底格</b> = 该档加权仍有买量日未跑完（以最新买量日为准）。<br>
+        💡 <b>空心圆点/黄色底格</b> = 该买量日最新有数的一天，数据尚未跑完；<b>加权线为虚线连接：●实心黑块=该档已跑完，□空心黑框=该档未跑完，加权行虚线底格同理</b>（以最新买量日为准）。<br>
         <b>数据来源</b>：FB广告后台数据（消耗、购物）、af留存（激活/留存）、af注册（注册）、af充值（内购充值）、广告回收（广告收入）、af付费设备数。<br>
         <b>总计</b> = Install + Purchase + 其他来源（含自然量）；因此总激活/注册会大于 Install + Purchase 之和。<br>
         <b>付费LTV</b> = 累计充值 ÷ AF激活量；<b>ROI</b> =（充值+广告收入）÷ 消耗；<b>付费率</b> = 付费设备数 ÷ AF激活量。
@@ -970,7 +979,7 @@ tr:hover td.plan-tag{background:#64748b}
                 <li><b>加权</b>：付费LTV/倍率 以 AF激活量 加权；ROI 以 消耗 加权。</li>
                 <li><b>付费率</b> = 付费设备数 ÷ AF激活量。</li>
                 <li><b>广告激活成本</b> = 消耗 ÷ AF激活量。</li>
-                <li><b>付费用户板块</b>（第四个页签）：不分 Install/Purchase 计划。付费用户 = 该买量日 cohort 中累计内购 ≥1 次的设备；次留 = 买量次日仍有任意应用内事件的付费用户占比；付费用户LTVn = 买量日起 n 天累计内购 ÷ 付费人数；倍率n = 其 ÷ LTV0；折损率 = 相邻两档留存之差 ÷ 前一档。数据来源：AF Pull API 原始事件（UTC）。</li>
+                <li><b>付费用户留存与衰减</b>：不分 Install/Purchase 计划。付费用户 = 该买量日 cohort 中累计内购 ≥1 次的设备；次留 = 买量次日仍有任意应用内事件的付费用户占比；折损率 = 相邻两档留存之差 ÷ 前一档。数据来源：AF Pull API 原始事件（UTC）。</li>
 
             </ul>
         </div>
@@ -1073,14 +1082,6 @@ detectEP().then(ep=>{ACTIVE_EP=ep;
 });
 
 CHART_DEFS.forEach(def=>{
-    // 加权线"未跑完"段转虚线：partialFrom = 第一个未跑完刻度的下标
-    (def.datasets||[]).forEach(ds=>{
-        if (ds.partialFrom == null) return;
-        const b = ds.partialFrom;
-        delete ds.partialFrom;
-        if (b <= 0) ds.borderDash = [6,4];
-        else ds.segment = {borderDash: ctx => (ctx.p1DataIndex >= b ? [6,4] : undefined)};
-    });
     chartInstances.push(new Chart(document.getElementById(def.id), {
         type:'line',
         data:{labels:def.labels, datasets:def.datasets},

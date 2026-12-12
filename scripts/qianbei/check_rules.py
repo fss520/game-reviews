@@ -19,17 +19,34 @@ def check(name, ok, detail=""):
 # ── 数据（解析页面内嵌 JSON） ──
 m = re.search(r"const CHART_DEFS = (\[.*?\]);\n", html, re.S)
 charts = json.loads(m.group(1)) if m else []
-weighted = [ds for ch in charts for ds in ch["datasets"]
+weighted = [(ch.get("id"), ds) for ch in charts for ds in ch["datasets"]
             if ds.get("label") in ("加权", "Purchase", "Install", "总计")]
 
-# ── 规则 1：加权线样式 = 白心点 + partialFrom（未跑完虚线机制）──
-check("加权线白心点(pointBackgroundColor=#ffffff)",
-      all(ds.get("pointBackgroundColor") == "#ffffff" for ds in weighted) and len(weighted) >= 6,
-      f"{sum(1 for ds in weighted if ds.get('pointBackgroundColor') == '#ffffff')}/{len(weighted)}")
-check("加权线带 partialFrom（未跑完转虚线）",
-      all("partialFrom" in ds for ds in weighted) and len(weighted) > 0)
-check("前端含 partialFrom→borderDash 转换",
-      "ds.segment" in html and "borderDash" in html)
+# ── 规则 1：加权线 = 虚线连接 + 实心(已跑完)/空心(未跑完)黑框方块 ──
+SOLID = {"#1f2937", "#667eea", "#10b981", "#f59e0b"}
+
+
+def weighted_point_ok(cid, ds):
+    pbg = ds.get("pointBackgroundColor")
+    if not isinstance(pbg, list):
+        return False
+    # 每点：实心(完成色) 或 白心(未跑完)；且实心必须是前缀（出现白心后不再有实心）
+    if not all(x in SOLID or x == "#ffffff" for x in pbg):
+        return False
+    seen_hollow = False
+    for x in pbg:
+        if x == "#ffffff":
+            seen_hollow = True
+        elif seen_hollow:
+            return False
+    return True
+
+
+check("加权线为虚线连接(borderDash=[6,4])",
+      all(ds.get("borderDash") == [6, 4] for _, ds in weighted) and len(weighted) >= 6,
+      f"{sum(1 for _, ds in weighted if ds.get('borderDash') == [6, 4])}/{len(weighted)}")
+check("加权刻度点=实心(已跑完)/空心(未跑完)黑框方块",
+      all(weighted_point_ok(cid, ds) for cid, ds in weighted) and len(weighted) > 0)
 
 # ── 规则 2：表格两种"未完成"标记分离、加权行禁黄色块 ──
 check("分日行黄底单元格保留(td.partial)",
@@ -52,7 +69,7 @@ labels = [c for ch in charts if ch.get("id") == "retChart" for c in ch["labels"]
 check("留存档名：次留开头、次档为三留（无二留）",
       bool(labels) and labels[0] == "次留" and labels[1] == "三留")
 check("付费用户留存与衰减在一张卡里", "付费用户留存与衰减" in html)
-check("付费用户 LTV 大卡片存在", "付费用户 · LTV" in html)
+check("付费用户·LTV(ARPPU)表已移除（2026-12-12 用户要求）", "付费用户 · LTV" not in html)
 
 # ── 规则 5：核心指标列与总收入 ──
 need_cols = ["消耗", "AF激活", "AF注册", "激活成本", "付费设备数", "付费率", "付费收入", "广告收入", "总收入", "ROI"]
