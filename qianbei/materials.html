@@ -261,6 +261,15 @@ async function doRefresh(){
 document.getElementById('refreshBtn').addEventListener('click', doRefresh);
 detectEP().then(ep=>{ACTIVE_EP=ep;});
 </script>
+<footer>数据来源：千倍素材表 · 预览文件来源：素材媒体/out · 更新后请 Ctrl+F5 强刷</footer>
+</div>
+<div id="modal" class="modal" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div id="modal-body"></div>
+    <div id="modal-caption" class="modal-caption"></div>
+  </div>
+</div>
 <script>
 function switchMain(beh){
   document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
