@@ -66,6 +66,7 @@ pos_roi = html.find("ROI 进度")
 check("ROI 进度大卡存在且在倍率之后、留存衰减之前",
       pos_roi > 0 and html.find("付费LTV 倍率") < pos_roi < html.find("付费用户留存与衰减"))
 check("核心指标分组表头(规模与成本/付费表现/收入回收)", "规模与成本" in html and "grp-g" in html)
+check("核心指标表头居中 + 日期列居中", ".mkt thead th{text-align:center}" in html and ".mkt td.date{text-align:center}" in html)
 check("LTV 标题单位只写 USD（无 /人）", "付费LTV（USD）" in html and "付费LTV（USD/人）" not in html)
 check("出现『合并计划/分计划』字样", "合并计划" not in html and "分计划" not in html)
 
