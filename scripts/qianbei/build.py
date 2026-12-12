@@ -800,7 +800,7 @@ def metric_rows_by_plan(date_map, plans):
                     + roi_cell(latest(c["roi"]))
                 )
             date_td = f"<td class='date' rowspan='{len(plans)}' style='vertical-align:middle'>{d}</td>" if first else ""
-            rows.append(f"<tr>{date_td}<td><span class='plan-tag {pname}'>{pname}</span></td>{tds}</tr>")
+            rows.append(f"<tr>{date_td}<td class='plan-cell'><span class='plan-tag {pname}'>{pname}</span></td>{tds}</tr>")
             first = False
     # 各计划总计
     for pname, cs in plans:
@@ -819,7 +819,7 @@ def metric_rows_by_plan(date_map, plans):
             f"<td class='number' style='font-weight:700'>{lr + la:,.2f}</td>"
             + roi_cell(wroi)
         )
-        rows.append(f"<tr style='background:#f8f9fa;font-weight:700'><td>总计</td><td><span class='plan-tag {pname}'>{pname}</span></td>{tds}</tr>")
+        rows.append(f"<tr style='background:#f8f9fa;font-weight:700'><td>总计</td><td class='plan-cell'><span class='plan-tag {pname}'>{pname}</span></td>{tds}</tr>")
     return "\n".join(rows)
 
 
@@ -982,7 +982,8 @@ td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#b6
 @keyframes spin{to{transform:rotate(360deg)}}
 .checkpop{display:inline-block;color:#10b981;font-weight:700;animation:pop .45s ease-out}
 @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
-.plan-tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;color:#fff;background:#64748b}
+.plan-cell{text-align:center}
+.plan-tag{display:inline-block;min-width:74px;text-align:center;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;color:#fff;background:#64748b;box-sizing:border-box}
 .plan-tag.Purchase,.plan-tag.Purchase:hover{background:#667eea}
 .plan-tag.Install,.plan-tag.Install:hover{background:#10b981}
 .plan-tag.总计,.plan-tag.总计:hover{background:#f59e0b}

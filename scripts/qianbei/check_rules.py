@@ -96,7 +96,7 @@ check("计划标签三色系 + hover 不被行底色冲掉",
       "plan-tag.Purchase,.plan-tag.Purchase:hover{background:#667eea}" in html
       and "plan-tag.Install,.plan-tag.Install:hover{background:#10b981}" in html
       and "plan-tag.总计,.plan-tag.总计:hover{background:#f59e0b}" in html)
-check("plan-tag 底色深灰(非黄色)", "background:#64748b}" in html)
+check("plan-tag 底色深灰(非黄色)", "background:#64748b" in html)
 
 print()
 if fails:
