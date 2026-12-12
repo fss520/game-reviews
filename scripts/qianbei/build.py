@@ -184,19 +184,19 @@ def aggregate_by_date_and_behavior(fb_dec, ret_dec, reg_dec, rech_dec, paid_dec,
     return data
 
 
+def zero_metrics():
+    return {"cost": 0.0, "activations": 0, "registrations": 0, "purchases": 0,
+            "paid_devices": 0, "recharge": [0.0] * SHOW_DAYS, "ad_revenue": [0.0] * SHOW_DAYS,
+            "retention_users": {}}
+
+
 def make_total(data, date):
-    total = {
-        "cost": 0.0,
-        "activations": 0,
-        "registrations": 0,
-        "purchases": 0,
-        "paid_devices": 0,
-        "recharge": [0.0] * SHOW_DAYS,
-        "ad_revenue": [0.0] * SHOW_DAYS,
-        "retention_users": {},
-    }
+    total = zero_metrics()
+    day_data = data.get(date)
+    if not day_data:
+        return total
     for beh in ["install", "purchase", "other"]:
-        s = data[date][beh]
+        s = day_data[beh]
         total["cost"] += s["cost"]
         total["activations"] += s["activations"]
         total["registrations"] += s["registrations"]
@@ -337,11 +337,12 @@ def compute_cohorts_raw():
         if c_total:
             total_cohorts.append(c_total)
 
-        c_install = build_cohort(d, data[d]["install"])
+        day_data = data.get(d, {})
+        c_install = build_cohort(d, day_data.get("install", zero_metrics()))
         if c_install:
             install_cohorts.append(c_install)
 
-        c_purchase = build_cohort(d, data[d]["purchase"])
+        c_purchase = build_cohort(d, day_data.get("purchase", zero_metrics()))
         if c_purchase:
             purchase_cohorts.append(c_purchase)
 
@@ -394,8 +395,9 @@ def table_rows(cohorts, key, fmt):
             disp = fmt(v) if v is not None else "—"
             tds += f"<td class='{cls}'>{disp}</td>"
         rows.append(f"<tr><td class='date'>{c['date']}</td>{tds}</tr>")
-    # 加权行
-    weighted_partial_day = max((c.get("partialDay", -1) for c in cohorts), default=-1)
+    # 加权行：未跑完档（最新买量日该天尚未完整过去）用虚线底，不用黄色色块
+    boundary = newest_partial_day(cohorts)
+    boundary = boundary if boundary is not None else 99
     tds = ""
     for n in range(SHOW_DAYS):
         total_weight_val = 0
@@ -422,10 +424,9 @@ def table_rows(cohorts, key, fmt):
         elif key == "multiple":
             val = total_weight_val / total_divisor if total_divisor else 0
         disp = fmt(val) if val is not None else "—"
-        if n == weighted_partial_day:
-            tds += f"<td class='number partial' style='font-weight:700'>{disp}</td>"
-        else:
-            tds += f"<td class='number' style='font-weight:700;background:#f8f9fa'>{disp}</td>"
+        incomplete = val is not None and n >= boundary
+        cls = "number w-partial" if incomplete else "number"
+        tds += f"<td class='{cls}' style='font-weight:700;background:#f8f9fa'>{disp}</td>"
     rows.append(f"<tr style='background:#f8f9fa;font-weight:700'><td>加权</td>{tds}</tr>")
     return "\n".join(rows)
 
@@ -440,7 +441,9 @@ def retention_rows(cohorts):
             disp = f"{v:.2f}%" if v is not None else "—"
             tds += f"<td class='number'>{disp}</td>"
         rows.append(f"<tr><td class='date'>{c['date']}</td>{tds}</tr>")
-    # 加权行
+    # 加权行：未跑完档用虚线底
+    boundary = newest_partial_day(cohorts)
+    boundary = boundary if boundary is not None else 99
     tds = ""
     for n in range(1, RETENTION_DAYS + 1):
         retained = 0
@@ -451,7 +454,8 @@ def retention_rows(cohorts):
                 total += c["activations"]
         val = retained / total * 100 if total else None
         disp = f"{val:.2f}%" if val is not None else "—"
-        tds += f"<td class='number' style='font-weight:700;background:#f8f9fa'>{disp}</td>"
+        cls = "number w-partial" if (val is not None and n >= boundary) else "number"
+        tds += f"<td class='{cls}' style='font-weight:700;background:#f8f9fa'>{disp}</td>"
     rows.append(f"<tr style='background:#f8f9fa;font-weight:700'><td>加权</td>{tds}</tr>")
     return "\n".join(rows), labels
 
@@ -466,7 +470,9 @@ def decay_rows(cohorts):
             disp = f"{v:.2f}%" if v is not None else "—"
             tds += f"<td class='number'>{disp}</td>"
         rows.append(f"<tr><td class='date'>{c['date']}</td>{tds}</tr>")
-    # 加权衰减：基于加权留存计算
+    # 加权衰减：基于加权留存计算；未跑完档用虚线底
+    boundary = newest_partial_day(cohorts)
+    boundary = boundary if boundary is not None else 99
     tds = ""
     for n in range(2, RETENTION_DAYS + 1):
         retained_prev = 0
@@ -479,7 +485,8 @@ def decay_rows(cohorts):
                 total += c["activations"]
         val = (retained_prev - retained_curr) / retained_prev * 100 if retained_prev else None
         disp = f"{val:.2f}%" if val is not None else "—"
-        tds += f"<td class='number' style='font-weight:700;background:#f8f9fa'>{disp}</td>"
+        cls = "number w-partial" if (val is not None and n >= boundary) else "number"
+        tds += f"<td class='{cls}' style='font-weight:700;background:#f8f9fa'>{disp}</td>"
     rows.append(f"<tr style='background:#f8f9fa;font-weight:700'><td>加权</td>{tds}</tr>")
     return "\n".join(rows), labels
 
@@ -513,6 +520,13 @@ def weighted_line(cs, key):
     return result
 
 
+def newest_partial_day(cohorts):
+    """最新买量日的 partialDay（越小越新）。加权第 n 档完整与否以此为准：
+    最新买量日的第 n 天尚未完整过去，则加权第 n 档为"未跑完"。"""
+    pds = [c.get("partialDay") for c in cohorts if c.get("partialDay") is not None]
+    return min(pds) if pds else None
+
+
 def chart_cfg(canvas_id, title, cohorts, key, suffix):
     datasets = []
     colors = ["#667eea", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6"]
@@ -534,17 +548,18 @@ def chart_cfg(canvas_id, title, cohorts, key, suffix):
             "order": 2,
         })
     wdata = weighted_line(cohorts, key)
-    # 加权线：黑色虚线 + 空框标记（全部空心）
-    wbg = ["transparent"] * len(wdata)
+    # 加权线：黑色实线 + 白心黑框标记；未跑完天段由前端 partialFrom 转成虚线
     datasets.append({
         "label": "加权",
         "data": wdata,
         "borderColor": "#1f2937",
-        "backgroundColor": wbg,
-        "borderDash": [6, 4],
-        "tension": 0.3, "pointRadius": 5, "spanGaps": False, "borderWidth": 2.5,
+        "backgroundColor": "#ffffff",
+        "tension": 0.35, "pointRadius": 5, "spanGaps": False, "borderWidth": 2.5,
         "pointStyle": "rectRot",
+        "pointBackgroundColor": "#ffffff",
+        "pointBorderColor": "#1f2937",
         "pointBorderWidth": 2,
+        "partialFrom": newest_partial_day(cohorts),
         "order": 1,
     })
     decimals = 1 if key == "ltv" else (0 if key == "roi" else 1)
@@ -559,6 +574,7 @@ def retention_chart_cfg(canvas_id, title, cohorts):
     datasets = []
     colors = ["#667eea", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6"]
     labels = [ret_label(n) for n in range(1, RETENTION_DAYS + 1)]
+    # 各买量日：细线弱背景（可在图例里开关）
     for i, c in enumerate(cohorts):
         data = [c["retention"][n] for n in range(1, RETENTION_DAYS + 1)]
         datasets.append({
@@ -566,10 +582,11 @@ def retention_chart_cfg(canvas_id, title, cohorts):
             "data": data,
             "borderColor": colors[i % len(colors)],
             "backgroundColor": "transparent",
-            "tension": 0.3, "pointRadius": 3, "spanGaps": False, "borderWidth": 2,
+            "tension": 0.35, "pointRadius": 0, "pointHoverRadius": 4,
+            "spanGaps": False, "borderWidth": 1.2,
             "fill": False,
         })
-    # 加权平均线：黑色虚线 + 空框
+    # 加权平均线：黑色实线 + 白心黑框标记；未跑完天段由前端 partialFrom 转成虚线
     wdata = []
     for n in range(1, RETENTION_DAYS + 1):
         retained = 0
@@ -579,14 +596,18 @@ def retention_chart_cfg(canvas_id, title, cohorts):
                 retained += c["retention"][n] / 100 * c["activations"]
                 total += c["activations"]
         wdata.append(round(retained / total * 100, 2) if total else None)
+    npd = newest_partial_day(cohorts)
     datasets.append({
         "label": "加权",
         "data": wdata,
         "borderColor": "#1f2937",
-        "backgroundColor": "transparent",
-        "borderDash": [6, 4],
-        "tension": 0.3, "pointRadius": 5, "spanGaps": False, "borderWidth": 2.5,
+        "backgroundColor": "#ffffff",
+        "tension": 0.35, "pointRadius": 5, "spanGaps": False, "borderWidth": 3,
         "pointStyle": "rectRot",
+        "pointBackgroundColor": "#ffffff",
+        "pointBorderColor": "#1f2937",
+        "pointBorderWidth": 2,
+        "partialFrom": (npd - 1) if npd is not None else None,
         "order": 1,
     })
     return {
@@ -767,8 +788,11 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
     for pname, cs in plans:
         roi_datasets.append({
             "label": pname, "data": weighted_series(cs, "roi"),
-            "borderColor": roi_colors[pname], "backgroundColor": roi_colors[pname],
-            "tension": 0.3, "pointRadius": 4, "spanGaps": False, "borderWidth": 2.5,
+            "borderColor": roi_colors[pname], "backgroundColor": "#ffffff",
+            "pointBackgroundColor": "#ffffff", "pointBorderColor": roi_colors[pname],
+            "pointBorderWidth": 2,
+            "tension": 0.35, "pointRadius": 4, "spanGaps": False, "borderWidth": 2.5,
+            "partialFrom": newest_partial_day(cs),
         })
     charts.append({"id": "roiCmpChart", "title": "ROI 对比（Purchase / Install / 总计，加权）", "suffix": "%", "decimals": 0,
                    "labels": [f"day{i}" for i in range(SHOW_DAYS)], "datasets": roi_datasets})
@@ -882,6 +906,7 @@ td{color:#333}
 td.positive,td.warning,td.negative{font-weight:600}
 td.positive{color:#10b981}td.warning{color:#f59e0b}td.negative{color:#ef4444}
 td.partial{background:#fff7ed;border-bottom:2px dashed #fdba74}
+td.w-partial{border-bottom:2px dashed #9ca3af !important}
 .date{font-weight:600;color:#333}
 .test-context{text-align:center;color:rgba(255,255,255,.92);margin-bottom:16px;font-size:.93rem}
 .test-context b{color:#fff}
@@ -894,7 +919,8 @@ td.partial{background:#fff7ed;border-bottom:2px dashed #fdba74}
 .metric-total{display:flex;justify-content:space-between;padding:7px 0;margin-top:7px;border-top:1px dashed #e2e8f0;font-size:.86rem;color:#667eea;font-weight:700}
 .metric-total b{font-family:'SF Mono',Monaco,'Courier New',monospace}
 .metric-unit{font-size:.72rem;color:#94a3b8;margin-top:3px}
-.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}
+.charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.charts-grid{grid-template-columns:1fr}}
 .chart-container{position:relative;height:300px}
 .retention-chart{height:360px;margin-bottom:10px}
 td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#b6bfca !important}
@@ -928,7 +954,7 @@ tr:hover td.plan-tag{background:#64748b}
     %SECTIONS%
 
     <div class="note">
-        💡 <b>空心圆点/浅色虚线单元格</b> = 该买量日最新有数的一天，数据尚未跑完。<br>
+        💡 <b>空心圆点/黄色底格</b> = 该买量日最新有数的一天，数据尚未跑完；<b>加权虚线段 / 加权行虚线底格</b> = 该档加权仍有买量日未跑完（以最新买量日为准）。<br>
         <b>数据来源</b>：FB广告后台数据（消耗、购物）、af留存（激活/留存）、af注册（注册）、af充值（内购充值）、广告回收（广告收入）、af付费设备数。<br>
         <b>总计</b> = Install + Purchase + 其他来源（含自然量）；因此总激活/注册会大于 Install + Purchase 之和。<br>
         <b>付费LTV</b> = 累计充值 ÷ AF激活量；<b>ROI</b> =（充值+广告收入）÷ 消耗；<b>付费率</b> = 付费设备数 ÷ AF激活量。
@@ -956,17 +982,23 @@ const VIEWS = %DATA%;
 const CHART_DEFS = [%CHARTS%];
 const chartInstances = [];
 
-// ── 刷新数据：云端 Worker 优先，本机服务兜底 ──
-const CLOUD_EP = "https://qianbei-refresh.fss520.workers.dev";   // 云端刷新入口（Worker 配好后生效）
+// ── 刷新数据：公网隧道入口（本站同步）优先，本机服务兜底 ──
 const LOCAL_EP = "http://127.0.0.1:8851";
 let ACTIVE_EP = null;
 async function detectEP(){
-    for (const ep of [CLOUD_EP, LOCAL_EP]){
-        try{
-            const r = await fetch(ep + "/status", {cache:"no-store"});
-            if (r.ok) return ep;
-        }catch(e){}
-    }
+    // 1) 本站同步的公网入口（任意电脑可点）
+    try{
+        const j = await (await fetch('refresh_endpoint.json', {cache:"no-store"})).json();
+        if (j && j.endpoint){
+            const r = await fetch(j.endpoint + "/status", {cache:"no-store"});
+            if (r.ok) return j.endpoint;
+        }
+    }catch(e){}
+    // 2) 本机服务兜底
+    try{
+        const r = await fetch(LOCAL_EP + "/status", {cache:"no-store"});
+        if (r.ok) return LOCAL_EP;
+    }catch(e){}
     return null;
 }
 function refreshDone(s){
@@ -991,23 +1023,45 @@ async function doRefresh(){
         setTimeout(()=>{btn.innerHTML='🔄 刷新数据'; btn.title='从 AF 拉取最新数据并重新部署';}, 4000);
         return;
     }
-    try{
-        await fetch(ACTIVE_EP + "/refresh", {method:"POST"});
-        const t0 = Date.now();
-        const poll = setInterval(async ()=>{
-            try{
-                const s = await (await fetch(ACTIVE_EP + "/status", {cache:"no-store"})).json();
-                if (s.state === 'done' || s.state === 'error' || Date.now() - t0 > 12*60*1000){
-                    clearInterval(poll);
-                    refreshDone(s.state === 'error' ? 'error' : 'done');
-                }
-            }catch(e){}
-        }, 4000);
-    }catch(e){
-        btn.innerHTML = '🔄 刷新失败';
+    // 触发刷新：网络抖动重试一次；409=别人正在刷，转为跟跑等待
+    let started = false, busy = false;
+    for (let attempt = 0; attempt < 2 && !started && !busy; attempt++){
+        try{
+            const r = await fetch(ACTIVE_EP + "/refresh", {method:"POST"});
+            if (r.status === 409) busy = true;
+            else if (r.ok) started = true;
+            else await new Promise(res=>setTimeout(res,1500));
+        }catch(e){ await new Promise(res=>setTimeout(res,1500)); }
+    }
+    if (!started && !busy){
+        btn.innerHTML = '🔄 刷新失败（网络不通）';
         btn.disabled = false;
         setTimeout(()=>{btn.innerHTML='🔄 刷新数据';}, 3000);
+        return;
     }
+    const t0 = Date.now();
+    let netFails = 0;
+    const poll = setInterval(async ()=>{
+        try{
+            const s = await (await fetch(ACTIVE_EP + "/status", {cache:"no-store"})).json();
+            netFails = 0;
+            if (s.state === 'running') return;                    // 继续等
+            if (s.state === 'error'){ clearInterval(poll); refreshDone('error'); return; }
+            if (s.state === 'done'){
+                // 只认本趟的 done（别人点的旧结果不弹完成）
+                const fresh = !s.started_ts || (s.started_ts * 1000 >= t0 - 15000) || busy;
+                if (fresh){ clearInterval(poll); refreshDone('done'); }
+                return;
+            }
+        }catch(e){
+            netFails++;
+            if (netFails >= 8){ clearInterval(poll);
+                btn.innerHTML = '🔄 刷新中断（连接丢失）'; btn.disabled = false;
+                setTimeout(()=>{btn.innerHTML='🔄 刷新数据';}, 4000);
+            }
+        }
+        if (Date.now() - t0 > 15*60*1000){ clearInterval(poll); refreshDone('done'); }
+    }, 4000);
 }
 document.getElementById('refreshBtn').addEventListener('click', doRefresh);
 // 打开页面时若已有刷新在跑，直接显示转圈
@@ -1019,6 +1073,14 @@ detectEP().then(ep=>{ACTIVE_EP=ep;
 });
 
 CHART_DEFS.forEach(def=>{
+    // 加权线"未跑完"段转虚线：partialFrom = 第一个未跑完刻度的下标
+    (def.datasets||[]).forEach(ds=>{
+        if (ds.partialFrom == null) return;
+        const b = ds.partialFrom;
+        delete ds.partialFrom;
+        if (b <= 0) ds.borderDash = [6,4];
+        else ds.segment = {borderDash: ctx => (ctx.p1DataIndex >= b ? [6,4] : undefined)};
+    });
     chartInstances.push(new Chart(document.getElementById(def.id), {
         type:'line',
         data:{labels:def.labels, datasets:def.datasets},
