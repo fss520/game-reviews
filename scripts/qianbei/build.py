@@ -703,11 +703,11 @@ def build_payer_section():
         <h2 class="section-title">💎 付费用户留存与衰减</h2>
         <div class="ret-grid">
             <div>
-                <div class="sub-title">付费用户留存（里程碑）</div>
+                <div class="sub-title">付费用户留存</div>
                 <table><thead>{thead}</thead><tbody>{body}</tbody></table>
             </div>
             <div>
-                <div class="sub-title">留存衰减率（行业里程碑对比）</div>
+                <div class="sub-title">留存衰减率</div>
                 <table><thead>{dthead}</thead><tbody>{dbody}</tbody></table>
             </div>
         </div>
@@ -841,7 +841,7 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
         chart_cfg("multChart", "付费LTV倍率", total_cs, "multiple", ""),
     ]
     # ROI 图：与其他三张同维度（按买量日 + 加权虚线），不再分 Purchase/Install
-    charts.append(chart_cfg("roiCmpChart", "ROI（充值+广告收入 ÷ 消耗）", total_cs, "roi", "%"))
+    charts.append(chart_cfg("roiCmpChart", "ROI（（充值+广告收入）÷ 消耗）", total_cs, "roi", "%"))
 
     sections = f"""
         <div class="section">
@@ -864,7 +864,7 @@ def build_dashboard(total_cs, install_cs, purchase_cs):
             <tbody>{table_rows(total_cs, "multiple", lambda v: f"{v:.2f}")}</tbody></table>
         </div>
         <div class="section">
-            <h2 class="section-title">🎯 ROI 进度（充值+广告收入 ÷ 消耗，总计）</h2>
+            <h2 class="section-title">🎯 ROI 进度（（充值+广告收入）÷ 消耗，总计）</h2>
             <table><thead><tr><th>买量日</th>{day_heads}</tr></thead>
             <tbody>{table_rows(total_cs, "roi", lambda v: f"{v:.2f}%",
                                lambda v: "positive" if v >= 100 else ("warning" if v >= 50 else "negative"))}</tbody></table>
