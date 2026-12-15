@@ -91,7 +91,7 @@ td.name{background:#fff;z-index:2}
 <header>
   <h1>📈 千倍素材分析报表</h1>
   <p>点击预览缩略图：图片可放大、视频可播放</p>
-  <a class="back" href="index.html">← 返回 千倍日报 ROI/LTV</a><button class="refresh-btn" id="refreshBtn" title="从 AF 拉取最新素材数据并重新部署">🔄 刷新数据</button><span id="qbBudget" role="status" style="display:inline-block;margin:9px 0 0 10px;font-size:13px;color:#fff" title="两页共用本地手动刷新次数，含失败尝试。AF 账户实际余额未知。">本地剩余 —/4 · 北京时间 08:00 重置</span>
+  <a class="back" href="index.html">← 返回 千倍日报 ROI/LTV</a><button class="refresh-btn" id="refreshBtn" title="从 AF 拉取最新素材数据并重新部署">🔄 刷新数据</button><span id="qbBudget" role="status" style="display:inline-block;margin:9px 0 0 10px;font-size:13px;color:#fff;max-width:calc(100% - 12px)">AF 未提供剩余次数 · 北京时间 08:00 重置</span>
 </header>
 <div class="cards">
   <div class="card"><div class="card-label">总花费金额</div><div class="card-value">$7,458.46</div></div>
@@ -191,56 +191,35 @@ td.name{background:#fff;z-index:2}
     </section>
         </div><script>
 let ACTIVE_EP = null;
-// An embedded figure is an as-of local budget. Account balances are not available on these pages.
-const builtBudget={"limit":4,"remaining":0,"utc":"2026-12-15","observed":1797321125,"blocked":true},budgetKey='qb-shared-manual-v2',limit=4;
-const budgetNode=document.getElementById('qbBudget'),refreshButton=document.getElementById('refreshBtn');
+const afNotice=document.getElementById('qbBudget'),refreshButton=document.getElementById('refreshBtn');
 const utcDay=(ms=Date.now())=>new Date(ms).toISOString().slice(0,10);
-let latestBudget=null,working=false;
-function currentBudget(){
- const day=utcDay();
- let stored;
- try{stored=JSON.parse(localStorage.getItem(budgetKey)||'null')}catch{}
- const valid=[builtBudget,latestBudget,stored].filter(b=>b&&b.utc===day&&b.limit===limit&&Number.isInteger(b.remaining)&&b.remaining>=0&&b.remaining<=limit);
- if(!valid.length)return null;
- return valid.sort((a,b)=>a.remaining-b.remaining||b.observed-a.observed)[0];
+let proof={"utc":"2026-12-15","report":"in_app_events_report","observed":1797318678,"remaining":0},working=false;
+try{localStorage.removeItem('qb-shared-manual-v2')}catch{}
+function validQuota(q){
+ return q && q.remaining===0 && ['installs_report','in_app_events_report'].includes(q.report) &&
+    q.utc===utcDay() && Number.isFinite(q.observed) && utcDay(q.observed*1000)===q.utc;
 }
-function renderBudget(){
- const b=currentBudget();
- const n=b?b.remaining:'—';
- const origin=!b?'本地余量待核':b.blocked?'本地剩余':b.estimate?'本地预计剩余':b.live?'本地剩余':'上次更新剩余';
- const label=b?.blocked?' · AF 已限额':'';
- budgetNode.textContent=origin+' '+n+'/'+limit+label+' · 北京时间 08:00 重置';
- const stamp=b?new Date((b.observed+28800)*1000).toISOString().slice(5,16).replace('T',' '):'';
- budgetNode.title='两页共享每天最多 4 次手动刷新，含失败尝试。AF 账户余额未知。'+(stamp?'本地记录更新于北京时间 '+stamp:'当前无法读取本地余量。');
- refreshButton.disabled=working||b?.remaining===0;
- if(!working && b?.remaining===0)refreshButton.title='今日暂停刷新，北京时间 08:00 后可手动重试';
- else if(!working)refreshButton.title='手动刷新两页';
+function renderQuota(){
+ const known=validQuota(proof);
+ const type=known&&proof.report==='installs_report'?'安装':'应用内事件';
+ const time=known?new Date((proof.observed+28800)*1000).toISOString().slice(11,16):'';
+ afNotice.textContent=known?'本应用 AF '+type+'报告剩余 0 次 · '+time+' 确认 · 北京时间 08:00 重置':'AF 未提供剩余次数 · 北京时间 08:00 重置';
+ afNotice.title=known?'仅表示此应用的'+type+'原始报告，不代表其他报告或账户余额。确认时间为北京时间。':'AF 账户和各报告余额未知，可手动刷新。';
+ refreshButton.disabled=working||!!known;
+ if(!working)refreshButton.title=known?'AF 报告额度已用完，北京时间 08:00 后可手动重试':'手动刷新两页';
 }
-function remember(b){
- if(!b||b.limit!==limit||b.utc!==utcDay())return;
- latestBudget=b;
- const value=currentBudget();
- try{if(value)localStorage.setItem(budgetKey,JSON.stringify(value))}catch{}
- renderBudget();
+function statusQuota(s){
+ if(validQuota(s.quota)){proof=s.quota;renderQuota()}
 }
-function accepted(job){
- const at=Math.floor(Number(job)/1e9), b=currentBudget();
- if(!b||!Number.isFinite(at)||utcDay(at*1000)!==b.utc)return;
- remember({...b,observed:at,estimate:true,live:false,remaining:Math.max(0,b.remaining-1)});
-}
-function statusBudget(s){
- if(s.budget)remember({...s.budget,live:true});
-}
-addEventListener('storage',e=>{if(e.key===budgetKey)renderBudget()});
-addEventListener('pageshow',renderBudget);
-addEventListener('focus',renderBudget);
+addEventListener('pageshow',renderQuota);
+addEventListener('focus',renderQuota);
 function nextDay(){
  const delay=86400000-Date.now()%86400000;
- setTimeout(()=>{renderBudget();nextDay()},delay+250);
+ setTimeout(()=>{renderQuota();nextDay()},delay+250);
 }
-renderBudget();nextDay();
-// Status is read-only. Never submit a refresh on load, visibility change, or a timer.
-if(currentBudget()?.remaining!==0 && location.protocol==='https:')void detectEP();
+renderQuota();nextDay();
+// Status only. Never POST on page load, focus or a timer.
+if(!validQuota(proof) && location.protocol==='https:')void detectEP();
 
 
 async function detectEP(){
@@ -248,34 +227,28 @@ async function detectEP(){
         const j = await (await fetch('refresh_endpoint.json', {cache:"no-store",signal:AbortSignal.timeout(5000)})).json();
         if (j && typeof j.endpoint==='string' && j.endpoint.startsWith('https://')){
             const r = await fetch(j.endpoint + "/status", {cache:"no-store",signal:AbortSignal.timeout(5000)});
-            if(r.ok){const s=await r.json();if(s.pipeline==='qianbei-dual-v1'){statusBudget(s);return j.endpoint}}
+            if(r.ok){const s=await r.json();if(s.pipeline==='qianbei-dual-v1'){statusQuota(s);return j.endpoint}}
         }
     }catch(e){}
     return null;
 }
 function refreshError(s){
- if(s.reason==='af_daily_quota')return 'AF 今日额度已用完';
- if(s.reason==='budget')return '今日刷新次数已用完';
+ if(s.reason==='af_daily_quota' && validQuota(proof))return 'AF 今日额度已用完';
  if(s.reason==='af_read')return 'AF 读取失败';
- // An older server returns no error type. Report only a previously verified limit,
- // separately from its unknown failure, and only on the same server UTC day.
- const seen=1797318678;
- if(!('reason' in s) && s.state==='error' && seen>0 && s.started_ts>=seen &&
-    Math.floor(s.started_ts/86400)===Math.floor(seen/86400))return '未更新 · AF 当日额度已用完';
  return '更新未完成';
 }
 async function doRefresh(){
- const btn=document.getElementById('refreshBtn');renderBudget();if(btn.disabled)return;working=true;btn.disabled=true;btn.textContent='正在连接…';
+ const btn=document.getElementById('refreshBtn');renderQuota();if(btn.disabled)return;working=true;btn.disabled=true;btn.textContent='正在连接…';
  try{
- ACTIVE_EP=await detectEP();if(ACTIVE_EP==null)throw Error('服务未连接');if(currentBudget()?.remaining===0)throw Error('今日刷新次数已用完');
+ ACTIVE_EP=await detectEP();if(ACTIVE_EP==null)throw Error('服务未连接');if(validQuota(proof))throw Error('AF 今日额度已用完');
  const r=await fetch(ACTIVE_EP+'/refresh-materials',{method:'POST',signal:AbortSignal.timeout(12000)});const busy=r.status===409;
- if(r.status===429){const s=await r.json();statusBudget(s);throw Error(refreshError(s))}
- if (busy) throw Error('已有刷新任务');if(!r.ok)throw Error('未启动');const {job}=await r.json();if(!job)throw Error('未确认任务');accepted(job);
+ if(r.status===429){const s=await r.json();statusQuota(s);throw Error(refreshError(s))}
+ if (busy) throw Error('已有刷新任务');if(!r.ok)throw Error('未启动');const {job}=await r.json();if(!job)throw Error('未确认任务');
  const t0=Date.now();let published=false,err=0;
  while(true){if(Date.now() - t0 > 15*60*1000)throw Error('刷新超时，未确认新版');
  await new Promise(f=>setTimeout(f,published?2600:1200));
  if(!published){let s;try{const resp=await fetch(ACTIVE_EP+'/status',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!resp.ok)throw Error();s=await resp.json();err=0}catch(e){if(++err<4)continue;throw Error('状态查询失败')}
- statusBudget(s);if(s.job!==job)throw Error('任务已切换');if(s.state === 'running'||s.state==='queued'){btn.textContent=s.step||'刷新中';continue}
+ statusQuota(s);if(s.job!==job)throw Error('任务已切换');if(s.state === 'running'||s.state==='queued'){btn.textContent=s.step||'刷新中';continue}
  if(s.state!=='done')throw Error(refreshError(s));published=true;btn.textContent='等待新版页面';}
  const url=new URL(location.href);url.searchParams.set('v',job+'-'+Date.now());try{const page=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(page.ok&&(await page.text()).includes('name="qb-job" content="'+job+'"')){location.replace(url);return}}catch(e){}
  }
@@ -283,7 +256,7 @@ async function doRefresh(){
  const at=document.querySelector('meta[name=qb-through]').content;
  btn.textContent=reason+' · 当前\u00a0'+at.slice(5,16).replace(' ','\u00a0')+'\u00a0UTC';
  btn.title=reason+'。当前页面末次事件 '+at+' UTC'+(reason.includes('额度已用完')?'。配额每天北京时间 08:00 重置，请届时手动刷新。':'');
- working=false;renderBudget();}
+ working=false;renderQuota();}
 }
 document.getElementById('refreshBtn').addEventListener('click', doRefresh);
 </script>
