@@ -228,7 +228,7 @@ async function doRefresh(){
  }
  }catch(e){const reason=e.name==='TimeoutError'?'请求超时':e instanceof TypeError?'连接失败':e.message;
  const at=document.querySelector('meta[name=qb-through]').content;
- btn.textContent=reason+' · 当前 '+at.slice(5,16)+' UTC';
+ btn.textContent=reason+' · 当前\u00a0'+at.slice(5,16).replace(' ','\u00a0')+'\u00a0UTC';
  btn.title=reason+'。当前页面末次事件 '+at+' UTC'+(reason.includes('额度已用完')?'。配额每天北京时间 08:00 重置，请届时手动刷新。':'');
  btn.disabled=false;}
 }

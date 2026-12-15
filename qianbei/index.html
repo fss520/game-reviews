@@ -66,7 +66,7 @@ td.w-partial{border-bottom:2px dashed #9ca3af !important}
 .metric-unit{font-size:.72rem;color:#94a3b8;margin-top:3px}
 .charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 @media(max-width:900px){.charts-grid{grid-template-columns:1fr}}
-.chart-container{position:relative;height:300px}
+.chart-container{position:relative;height:300px;min-width:0}
 .retention-chart{height:360px;margin-bottom:10px}
 td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#b6bfca !important}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid #c3ccd9;border-top-color:#667eea;border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px}
@@ -293,7 +293,7 @@ async function doRefresh(){
  }
  }catch(e){const reason=e.name==='TimeoutError'?'请求超时':e instanceof TypeError?'连接失败':e.message;
  const at=document.querySelector('meta[name=qb-through]').content;
- btn.textContent=reason+' · 当前 '+at.slice(5,16)+' UTC';
+ btn.textContent=reason+' · 当前\u00a0'+at.slice(5,16).replace(' ','\u00a0')+'\u00a0UTC';
  btn.title=reason+'。当前页面末次事件 '+at+' UTC'+(reason.includes('额度已用完')?'。配额每天北京时间 08:00 重置，请届时手动刷新。':'');
  btn.disabled=false;}
 }
