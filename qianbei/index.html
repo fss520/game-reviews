@@ -26,7 +26,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
 .container{max-width:1400px;margin:0 auto}
 .header{text-align:center;color:#fff;padding:28px 0 18px}
 .header h1{font-size:2.1rem;font-weight:700;text-shadow:2px 2px 4px rgba(0,0,0,.2);margin-bottom:6px}
-.header p{font-size:.95rem;opacity:.9}
+.header p{font-size:.95rem;opacity:.9;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
+.header p span{white-space:nowrap}
 .tabs{display:flex;justify-content:center;gap:12px;margin:22px 0;flex-wrap:wrap}
 .tab-btn{padding:11px 26px;border:none;border-radius:30px;font-size:1rem;font-weight:600;cursor:pointer;background:rgba(255,255,255,.25);color:#fff;transition:all .25s}
 .tab-btn:hover{background:rgba(255,255,255,.4)}
@@ -102,7 +103,6 @@ td.w-partial{border-bottom:2px dashed #9ca3af !important}
  .card-value{font-size:1.25rem}
  .card-sub span{display:block;font-size:0;height:0}
  .header p{line-height:1.6}
- .header p span{white-space:nowrap}
  .mkt th,.mkt td{font-size:.76rem;padding:9px 4px}
  .mkt .date{font-size:.78rem}
  .mkt td.plan-cell{padding:8px 3px;min-width:73px}
@@ -151,7 +151,11 @@ td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#77
 <div class="container">
     <div class="header">
         <h1>📊 千倍日报 · 付费LTV / ROI</h1>
-        <p>安装日（UTC+0） 2026-12-07 至 2026-12-16 · <span style="display:inline-block;max-width:100%;white-space:normal">AF 最后一条事件时间 <time style="white-space:nowrap">2026-12-16 02:30:52 UTC+0</time></span> · <span>空心点 = 该天数据尚未跑完</span></p>
+        <p>
+            <span>买量日：2026/12/7-2026/12/12</span>
+            <span>时区：UTC+0</span>
+            <span title="本批 AF 数据全部取回的时间">刷新时间：<time>2026/12/16 02:34:55</time></span>
+        </p>
         <a class="nav-link" href="materials.html">📁 素材分析报表 →</a>
         <button class="nav-link" id="refreshBtn" style="border:none;cursor:pointer;margin-left:10px;font-size:.9rem" title="从 AF 拉取最新数据并重新部署">🔄 刷新数据</button><span id="qbBudget" role="status" style="display:inline-block;margin:9px 0 0 10px;font-size:13px;color:#fff;max-width:calc(100% - 12px)">AF 未提供剩余次数 · 北京时间 08:00 重置</span>
     </div>
