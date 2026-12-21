@@ -85,7 +85,7 @@ td.name{background:#fff;z-index:2}
 #refreshBtn{max-width:calc(100% - 12px);white-space:normal}
 @media(max-width:768px){.table-wrap{--preview:92px;--label:104px}th.name,td.name{padding-inline:6px;font-size:12px}}
 </style>
-<meta name="qb-job" content="1797388442582358500"><meta name="qb-through" content="2026-12-16 02:30:52"><style>
+<meta name="qb-job" content="1797851320443892800"><meta name="qb-through" content="2026-12-21 11:10:37"><style>
 #qbBar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px auto;color:white;font-size:14px}
 #qbCycle{background:white;color:#304066;border:none;border-radius:9px;padding:8px 12px;max-width:100%;font:inherit;font-weight:600;cursor:pointer}
 #qbWaiting{border-radius:16px;text-align:center;padding:48px 16px;margin:22px 0;background:#fff;color:#293858;box-shadow:0 4px 20px #3649810e}
@@ -97,9 +97,107 @@ html[data-history] #refreshBtn,html[data-history] #qbBudget{display:none!importa
 <div class="container">
 <header>
   <h1>📈 千倍素材分析报表</h1>
-  <p>买量日：2026/12/21 起 · 时区：UTC+0</p>
+  <p>点击预览缩略图：图片可放大、视频可播放</p>
   <a class="back" href="index.html">← 返回 千倍日报 ROI/LTV</a><button class="refresh-btn" id="refreshBtn" title="从 AF 拉取最新素材数据并重新部署">🔄 刷新数据</button><span id="qbBudget" role="status" style="display:inline-block;margin:9px 0 0 10px;font-size:13px;color:#fff;max-width:calc(100% - 12px)">AF 未提供剩余次数 · 北京时间 08:00 重置</span>
-</header><section id="qbWaiting"><strong>本期数据待更新</strong><p>12 月 21 日起单独统计。新一期投放数据尚未同步，暂不显示指标。</p><button id="qbPastLink">查看上一期报表 →</button></section></div><script>let ACTIVE_EP = null;
+</header>
+<div class="cards">
+  <div class="card"><div class="card-label">总花费金额</div><div class="card-value">—</div></div>
+  <div class="card"><div class="card-label">总购物金额</div><div class="card-value">$229.04</div></div>
+  <div class="card"><div class="card-label">总安装</div><div class="card-value">83</div></div>
+  <div class="card"><div class="card-label">总购物数</div><div class="card-value">39</div></div>
+</div>
+<div class="main-tabs"><button class="main-tab active" data-beh="purchase" onclick="switchMain('purchase')">Purchase</button><button class="main-tab " data-beh="install" onclick="switchMain('install')">Install</button></div>
+<div class="main-content" id="main-purchase" style="display:block">
+    <section id="purchase_视频">
+      <div class="sec-head">
+        <div class="sec-title"><span class="badge media-视频">视频</span><span class="count">5 条素材</span></div>
+        <input type="text" class="search" placeholder="筛选素材 / adset..." oninput="filterRows('purchase_视频',this.value)">
+      </div>
+      
+      <div class="sec-cards">
+        <div class="sec-card"><span>花费</span><b>—</b></div>
+        <div class="sec-card"><span>购物金额</span><b>$156.49</b></div>
+        <div class="sec-card"><span>安装</span><b>51</b></div>
+        <div class="sec-card"><span>购物数</span><b>22</b></div>
+        <div class="sec-card"><span>总ROI</span><b>—</b></div>
+        <div class="sec-card"><span>平均ROI</span><b>—</b></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="preview">预览</th><th class="name" onclick="sort(this)">素材关键词</th><th class="adset" onclick="sort(this)">Ad Set</th><th onclick="sort(this)">花费金额</th><th onclick="sort(this)">购物金额</th><th onclick="sort(this)">购物ROI</th><th onclick="sort(this)">购物数</th><th onclick="sort(this)">购物成本</th><th onclick="sort(this)">展示次数</th><th onclick="sort(this)">点击量</th><th onclick="sort(this)">安装</th><th onclick="sort(this)">转化率</th><th onclick="sort(this)">激活成本</th><th onclick="sort(this)">视频达3秒次数</th><th onclick="sort(this)">点击率</th><th onclick="sort(this)">CPM</th><th onclick="sort(this)">APM</th></tr></thead>
+          <tbody><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openVideo(this)" data-src="media/videos/v10.mp4"><img src="media/posters/v10.jpg" loading="lazy"><span class="play">▶</span></a></td><td class="name"><div class="mat-name">一亿钻石福利推荐</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="1.9971495229536025">2.00</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="1">1</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="4">4</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openVideo(this)" data-src="media/videos/v02.mp4"><img src="media/posters/v02.jpg" loading="lazy"><span class="play">▶</span></a></td><td class="name"><div class="mat-name">UGC流派解说【变大流】</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0.9866770199834822">0.99</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="1">1</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="4">4</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openVideo(this)" data-src="media/videos/v03.mp4"><img src="media/posters/v03.jpg" loading="lazy"><span class="play">▶</span></a></td><td class="name"><div class="mat-name">网文设定加无限血量成长</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="153.50890223786416">153.51</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="20">20</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="39">39</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openVideo(this)" data-src="media/videos/v04.mp4"><img src="media/posters/v04.jpg" loading="lazy"><span class="play">▶</span></a></td><td class="name"><div class="mat-name">一拳超人【变小流】</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0.0">0.00</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0">0</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="3">3</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openVideo(this)" data-src="media/videos/v13.mp4"><img src="media/posters/v13.jpg" loading="lazy"><span class="play">▶</span></a></td><td class="name"><div class="mat-name">谷歌五星背书</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0.0">0.00</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0">0</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="1">1</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    
+    <section id="purchase_图片">
+      <div class="sec-head">
+        <div class="sec-title"><span class="badge media-图片">图片</span><span class="count">6 条素材</span></div>
+        <input type="text" class="search" placeholder="筛选素材 / adset..." oninput="filterRows('purchase_图片',this.value)">
+      </div>
+      
+      <div class="sec-cards">
+        <div class="sec-card"><span>花费</span><b>—</b></div>
+        <div class="sec-card"><span>购物金额</span><b>$72.55</b></div>
+        <div class="sec-card"><span>安装</span><b>32</b></div>
+        <div class="sec-card"><span>购物数</span><b>17</b></div>
+        <div class="sec-card"><span>总ROI</span><b>—</b></div>
+        <div class="sec-card"><span>平均ROI</span><b>—</b></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="preview">预览</th><th class="name" onclick="sort(this)">素材关键词</th><th class="adset" onclick="sort(this)">Ad Set</th><th onclick="sort(this)">花费金额</th><th onclick="sort(this)">购物金额</th><th onclick="sort(this)">购物ROI</th><th onclick="sort(this)">购物数</th><th onclick="sort(this)">购物成本</th><th onclick="sort(this)">展示次数</th><th onclick="sort(this)">点击量</th><th onclick="sort(this)">安装</th><th onclick="sort(this)">转化率</th><th onclick="sort(this)">激活成本</th><th onclick="sort(this)">视频达3秒次数</th><th onclick="sort(this)">点击率</th><th onclick="sort(this)">CPM</th><th onclick="sort(this)">APM</th></tr></thead>
+          <tbody><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openImage(this)" data-src="media/images/i37.webp"><img src="media/images/i37.webp" loading="lazy"></a></td><td class="name"><div class="mat-name">伪聊天福利</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="63.417628354930216">63.42</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="13">13</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="12">12</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openImage(this)" data-src="media/images/i23.webp"><img src="media/images/i23.webp" loading="lazy"></a></td><td class="name"><div class="mat-name">nolimit</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="9.133946869649154">9.13</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="4">4</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="12">12</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openImage(this)" data-src="media/images/i13.webp"><img src="media/images/i13.webp" loading="lazy"></a></td><td class="name"><div class="mat-name">atk heal</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0.0">0.00</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0">0</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="6">6</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openImage(this)" data-src="media/images/i16.webp"><img src="media/images/i16.webp" loading="lazy"></a></td><td class="name"><div class="mat-name">grow streak</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0.0">0.00</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0">0</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="1">1</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openImage(this)" data-src="media/images/i54.webp"><img src="media/images/i54.webp" loading="lazy"></a></td><td class="name"><div class="mat-name">模仿谷歌</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0.0">0.00</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0">0</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr><tr><td class="preview"><a href="javascript:void(0)" class="preview-link" onclick="openImage(this)" data-src="media/images/i49.webp"><img src="media/images/i49.webp" loading="lazy"></a></td><td class="name"><div class="mat-name">网文小说封面</div><small> </small></td><td class="adset">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0.0">0.00</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="0">0</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="1">1</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td><td class="" data-sort="-1e+18">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+        </div>
+<div class="main-content" id="main-install" style="display:none">
+    <section id="install_视频">
+      <div class="sec-head">
+        <div class="sec-title"><span class="badge media-视频">视频</span><span class="count">0 条素材</span></div>
+        <input type="text" class="search" placeholder="筛选素材 / adset..." oninput="filterRows('install_视频',this.value)">
+      </div>
+      
+      <div class="sec-cards">
+        <div class="sec-card"><span>花费</span><b>—</b></div>
+        <div class="sec-card"><span>购物金额</span><b>—</b></div>
+        <div class="sec-card"><span>安装</span><b>—</b></div>
+        <div class="sec-card"><span>购物数</span><b>—</b></div>
+        <div class="sec-card"><span>总ROI</span><b>—</b></div>
+        <div class="sec-card"><span>平均ROI</span><b>—</b></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="preview">预览</th><th class="name" onclick="sort(this)">素材关键词</th><th class="adset" onclick="sort(this)">Ad Set</th><th onclick="sort(this)">花费金额</th><th onclick="sort(this)">购物金额</th><th onclick="sort(this)">购物ROI</th><th onclick="sort(this)">购物数</th><th onclick="sort(this)">购物成本</th><th onclick="sort(this)">展示次数</th><th onclick="sort(this)">点击量</th><th onclick="sort(this)">安装</th><th onclick="sort(this)">转化率</th><th onclick="sort(this)">激活成本</th><th onclick="sort(this)">视频达3秒次数</th><th onclick="sort(this)">点击率</th><th onclick="sort(this)">CPM</th><th onclick="sort(this)">APM</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    
+    <section id="install_图片">
+      <div class="sec-head">
+        <div class="sec-title"><span class="badge media-图片">图片</span><span class="count">0 条素材</span></div>
+        <input type="text" class="search" placeholder="筛选素材 / adset..." oninput="filterRows('install_图片',this.value)">
+      </div>
+      
+      <div class="sec-cards">
+        <div class="sec-card"><span>花费</span><b>—</b></div>
+        <div class="sec-card"><span>购物金额</span><b>—</b></div>
+        <div class="sec-card"><span>安装</span><b>—</b></div>
+        <div class="sec-card"><span>购物数</span><b>—</b></div>
+        <div class="sec-card"><span>总ROI</span><b>—</b></div>
+        <div class="sec-card"><span>平均ROI</span><b>—</b></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="preview">预览</th><th class="name" onclick="sort(this)">素材关键词</th><th class="adset" onclick="sort(this)">Ad Set</th><th onclick="sort(this)">花费金额</th><th onclick="sort(this)">购物金额</th><th onclick="sort(this)">购物ROI</th><th onclick="sort(this)">购物数</th><th onclick="sort(this)">购物成本</th><th onclick="sort(this)">展示次数</th><th onclick="sort(this)">点击量</th><th onclick="sort(this)">安装</th><th onclick="sort(this)">转化率</th><th onclick="sort(this)">激活成本</th><th onclick="sort(this)">视频达3秒次数</th><th onclick="sort(this)">点击率</th><th onclick="sort(this)">CPM</th><th onclick="sort(this)">APM</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+        </div><script>
+let ACTIVE_EP = null;
 const afNotice=document.getElementById('qbBudget'),refreshButton=document.getElementById('refreshBtn');
 const utcDay=(ms=Date.now())=>new Date(ms).toISOString().slice(0,10);
 let proof=null,working=false;
@@ -151,7 +249,7 @@ async function doRefresh(){
  try{
  ACTIVE_EP=await detectEP();if(ACTIVE_EP==null)throw Error('服务未连接');if(validQuota(proof))throw Error('AF 今日额度已用完');
  const r=await fetch(ACTIVE_EP+'/refresh-materials',{method:'POST',signal:AbortSignal.timeout(12000)});const busy=r.status===409;
- if(r.status===422)throw Error('本期投放数据待确认');if(r.status===429){const s=await r.json();statusQuota(s);throw Error(refreshError(s))}
+ if(r.status===429){const s=await r.json();statusQuota(s);throw Error(refreshError(s))}
  if (busy) throw Error('已有刷新任务');if(!r.ok)throw Error('未启动');const {job}=await r.json();if(!job)throw Error('未确认任务');
  const t0=Date.now();let published=false,err=0;
  while(true){if(Date.now() - t0 > 15*60*1000)throw Error('刷新超时，未确认新版');
@@ -168,7 +266,88 @@ async function doRefresh(){
  working=false;renderQuota();}
 }
 document.getElementById('refreshBtn').addEventListener('click', doRefresh);
-</script></template><template id="qbPast">
+</script>
+<footer>AF 安装日（UTC+0） 2026-12-21 至 2026-12-21 · 消耗待同步 · <span style="display:inline-block;max-width:100%;white-space:normal">AF 最后一条事件时间 <time style="white-space:nowrap">2026-12-21 11:10:37 UTC+0</time></span> · 累计效果含停投后新增用户及回收，缺数据或分母为零时显示 —</footer>
+</div>
+<div id="modal" class="modal" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div id="modal-body"></div>
+    <div id="modal-caption" class="modal-caption"></div>
+  </div>
+</div>
+<script>
+function switchMain(beh){
+  document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.main-tab[data-beh="'+beh+'"]').classList.add('active');
+  document.querySelectorAll('.main-content').forEach(c=>c.style.display='none');
+  document.getElementById('main-'+beh).style.display='block';
+}
+function openImage(el){window.currentMedia=el;
+  const src=el.getAttribute('data-src');
+  const name=el.closest('tr').querySelector('.mat-name').textContent;
+  document.getElementById('modal-body').innerHTML='<img src="'+src+'">';
+  document.getElementById('modal-caption').textContent=name;
+  document.getElementById('modal').classList.add('active');
+}
+function openVideo(el){window.currentMedia=el;
+  const src=el.getAttribute('data-src');
+  const name=el.closest('tr').querySelector('.mat-name').textContent;
+  document.getElementById('modal-body').innerHTML='<video controls autoplay src="'+src+'"></video>';
+  document.getElementById('modal-caption').textContent=name;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal(e){
+  if(e && e.target!==document.getElementById('modal')) return;
+  const body=document.getElementById('modal-body');
+  const v=body.querySelector('video');
+  if(v){v.pause(); v.src='';}
+  body.innerHTML='';
+  document.getElementById('modal').classList.remove('active');
+}
+
+document.addEventListener('keydown',e=>{
+ if(!document.querySelector('#modal.active'))return;
+ if(e.key==='Escape'){closeModal();return;}
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ const list=[...document.querySelectorAll('.preview-link')].filter(el=>el.offsetWidth);
+ if(!list.length)return;
+ e.preventDefault();const i=list.indexOf(window.currentMedia);closeModal();
+ list[(i+list.length+(e.key==='ArrowRight'?1:-1))%list.length].click();
+});
+function sort(th){
+  const table=th.closest('table');
+  const tbody=table.querySelector('tbody');
+  const idx=Array.from(th.parentNode.children).indexOf(th);
+  const asc=th.dataset.order!=='asc';
+  table.querySelectorAll('th').forEach(h=>{h.dataset.order='';});
+  th.dataset.order=asc?'asc':'desc';
+  const rows=Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a,b)=>{
+    let av=a.children[idx].dataset.sort||a.children[idx].textContent;
+    let bv=b.children[idx].dataset.sort||b.children[idx].textContent;
+    av=parseFloat(av); bv=parseFloat(bv);
+    if(isNaN(av)) av=a.children[idx].textContent;
+    if(isNaN(bv)) bv=b.children[idx].textContent;
+    if(typeof av==='number'&&typeof bv==='number') return asc?av-bv:bv-av;
+    return asc?String(av).localeCompare(String(bv)):String(bv).localeCompare(String(av));
+  });
+  rows.forEach(r=>tbody.appendChild(r));
+}
+function filterRows(id,q){
+  const sec=document.getElementById(id);
+  const term=q.trim().toLowerCase();let hits=0;
+  sec.querySelectorAll('tbody tr').forEach(tr=>{
+    const name=tr.querySelector('.name').textContent.toLowerCase();
+    const adset=tr.querySelector('.adset').textContent.toLowerCase();
+    const matched=name.includes(term)||adset.includes(term);
+    tr.style.display=matched?'':'none';if(matched)hits++;
+  });
+  sec.querySelector('.count').textContent=hits+' 条素材';
+}
+switchMain('purchase');
+</script>
+</template><template id="qbPast">
 <div class="container">
 <header>
   <h1>📈 千倍素材分析报表</h1>

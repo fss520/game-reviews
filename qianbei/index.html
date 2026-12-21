@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="qb-through" content="2026-12-16 02:30:52">
+<meta name="qb-through" content="2026-12-21 11:10:37">
 <title>千倍日报 - 付费LTV/ROI</title>
 <script>/*!
  * Chart.js v4.4.1
@@ -146,7 +146,7 @@ td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#77
 .nav-link:hover{transform:translateY(-2px)}
 @media(max-width:768px){.card-sub{white-space:normal;overflow-wrap:anywhere}.header h1{font-size:1.5rem}.charts-grid{grid-template-columns:1fr}}
 </style>
-<meta name="qb-job" content="1797388442582358500"><style>
+<meta name="qb-job" content="1797851320443892800"><style>
 #qbBar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px auto;color:white;font-size:14px}
 #qbCycle{background:white;color:#304066;border:none;border-radius:9px;padding:8px 12px;max-width:100%;font:inherit;font-weight:600;cursor:pointer}
 #qbWaiting{border-radius:16px;text-align:center;padding:48px 16px;margin:22px 0;background:#fff;color:#293858;box-shadow:0 4px 20px #3649810e}
@@ -158,10 +158,109 @@ html[data-history] #refreshBtn,html[data-history] #qbBudget{display:none!importa
 <div class="container">
     <div class="header">
         <h1>📊 千倍日报 · 付费LTV / ROI</h1>
-        <p>买量日：2026/12/21 起 · 时区：UTC+0</p>
+        <p>
+            <span>买量日：2026/12/21 起（消耗待同步）</span>
+            <span>时区：UTC+0</span>
+            <span title="本批 AF 数据全部取回的时间">刷新时间：<time>2026/12/21 11:12:56</time></span>
+        </p>
         <a class="nav-link" href="materials.html">📁 素材分析报表 →</a>
         <button class="nav-link" id="refreshBtn" style="border:none;cursor:pointer;margin-left:10px;font-size:.9rem" title="从 AF 拉取最新数据并重新部署">🔄 刷新数据</button><span id="qbBudget" role="status" style="display:inline-block;margin:9px 0 0 10px;font-size:13px;color:#fff;max-width:calc(100% - 12px)">AF 未提供剩余次数 · 北京时间 08:00 重置</span>
-    </div><section id="qbWaiting"><strong>本期数据待更新</strong><p>12 月 21 日起单独统计。新一期投放数据尚未同步，暂不显示指标。</p><button id="qbPastLink">查看上一期报表 →</button></section></div><script>let ACTIVE_EP = null;
+    </div>
+
+    <div class="summary-cards"><div class="card"><div class="card-label">总消耗<small> · USD</small></div><div class="card-value">—</div></div><div class="card"><div class="card-label">总收入<small> · USD</small></div><div class="card-value">257.82</div><div class="card-sub">充值 229.04 <span style="opacity:.6">|</span> 广告 28.78</div></div><div class="card"><div class="card-label">总AF激活</div><div class="card-value">83</div></div><div class="card"><div class="card-label">总AF注册</div><div class="card-value">85</div></div><div class="card"><div class="card-label">最新总ROI</div><div class="card-value">—</div></div></div>
+
+    
+        <div class="section">
+            <h2 class="section-title">📈 核心走势</h2>
+            <div class="charts-grid">
+                <div class="plot"><div class="plot-title">付费LTV（USD）</div><div class="legend"></div><div class="plot-scroll"><div class="chart-container"><canvas id="ltvChart" aria-label="付费LTV（USD），详情见下表"></canvas></div></div></div>
+                <div class="plot"><div class="plot-title">付费LTV倍率</div><div class="legend"></div><div class="plot-scroll"><div class="chart-container"><canvas id="multChart" aria-label="付费LTV倍率，详情见下表"></canvas></div></div></div>
+                <div class="plot"><div class="plot-title">ROI（（充值+广告收入）÷ 消耗）</div><div class="legend"></div><div class="plot-scroll"><div class="chart-container"><canvas id="roiCmpChart" aria-label="ROI（（充值+广告收入）÷ 消耗），详情见下表"></canvas></div></div></div>
+                <div class="plot"><div class="plot-title">付费用户留存</div><div class="legend"></div><div class="plot-scroll"><div class="chart-container"><canvas id="retChart" aria-label="付费用户留存，详情见下表"></canvas></div></div></div>
+            </div>
+        </div>
+        <div class="section">
+            <h2 class="section-title">💰 付费LTV（USD）</h2>
+            <div class="table-scroll"><table><thead><tr><th>安装日</th><th>day0</th></tr></thead>
+            <tbody><tr><td class='date'>2026-12-21</td><td class='number partial'>2.760</td></tr>
+<tr style='background:#f8f9fa;font-weight:700'><td>加权</td><td class='number w-partial' style='font-weight:700;background:#f8f9fa'>2.760</td></tr></tbody></table></div>
+        </div>
+        <div class="section">
+            <h2 class="section-title">📊 付费LTV 倍率</h2>
+            <div class="table-scroll"><table><thead><tr><th>安装日</th><th>day0</th></tr></thead>
+            <tbody><tr><td class='date'>2026-12-21</td><td class='number partial'>1.00</td></tr>
+<tr style='background:#f8f9fa;font-weight:700'><td>加权</td><td class='number w-partial' style='font-weight:700;background:#f8f9fa'>1.00</td></tr></tbody></table></div>
+        </div>
+        <div class="section">
+            <h2 class="section-title">🎯 ROI 进度（（充值+广告收入）÷ 消耗，总计）</h2>
+            <div class="table-scroll"><table><thead><tr><th>安装日</th><th>day0</th></tr></thead>
+            <tbody><tr><td class='date'>2026-12-21</td><td class='number'>—</td></tr>
+<tr style='background:#f8f9fa;font-weight:700'><td>加权</td><td class='number' style='font-weight:700;background:#f8f9fa'>—</td></tr></tbody></table></div>
+        </div>
+        
+    <div class="section">
+        <h2 class="section-title">💎 付费用户留存与衰减</h2>
+        <div class="ret-grid">
+            <div>
+                <div class="sub-title">付费用户留存</div>
+                <table><thead><tr><th>安装日</th></tr></thead><tbody><tr><td class='date'>2026-12-21</td></tr><tr style='background:#f8f9fa;font-weight:700'><td>加权</td></tr></tbody></table>
+            </div>
+        </div></div>
+        <div class="section">
+            <h2 class="section-title">📋 安装核心指标</h2>
+            <div class="table-scroll"><table class="mkt"><thead>
+                <tr>
+                    <th rowspan="2">安装日</th><th rowspan="2">计划</th>
+                    <th colspan="4" class="grp-g">规模与成本</th>
+                    <th colspan="3" class="grp-g">付费表现</th>
+                    <th colspan="3" class="grp-g">收入回收</th>
+                </tr>
+                <tr>
+                    <th>消耗</th><th>AF激活</th><th>AF注册</th><th>激活成本</th>
+                    <th>付费设备数</th><th>付费率</th><th>付费收入</th>
+                    <th>广告收入</th><th>总收入</th><th>ROI</th>
+                </tr>
+            </thead>
+            <tbody><tr><td class='date' rowspan='3' style='vertical-align:middle'>2026-12-21<small>Day0</small></td><td class='plan-cell'><span class='plan-tag Purchase'>Purchase</span></td><td class='number'>—</td><td class='number'>83</td><td class='number'>85</td><td class='number'>—</td><td class='number'>13</td><td class='number'>15.66%</td><td class='number'>229.04</td><td class='number'>28.78</td><td class='number' style='font-weight:700'>257.82</td><td>—</td></tr>
+<tr><td class='plan-cell'><span class='plan-tag Install'>Install</span></td><td class='number'>—</td><td class='number'>0</td><td class='number'>0</td><td class='number'>—</td><td class='number'>0</td><td class='number'>—</td><td class='number'>0.00</td><td class='number'>0.00</td><td class='number' style='font-weight:700'>0.00</td><td>—</td></tr>
+<tr><td class='plan-cell'><span class='plan-tag 总计'>总计</span></td><td class='number'>—</td><td class='number'>83</td><td class='number'>85</td><td class='number'>—</td><td class='number'>13</td><td class='number'>15.66%</td><td class='number'>229.04</td><td class='number'>28.78</td><td class='number' style='font-weight:700'>257.82</td><td>—</td></tr>
+<tr style='background:#f8f9fa;font-weight:700'><td>总计</td><td class='plan-cell'><span class='plan-tag Purchase'>Purchase</span></td><td class='number'>—</td><td class='number'>83</td><td class='number'>85</td><td class='number'>—</td><td class='number'>13</td><td class='number'>15.66%</td><td class='number'>229.04</td><td class='number'>28.78</td><td class='number' style='font-weight:700'>257.82</td><td>—</td></tr>
+<tr style='background:#f8f9fa;font-weight:700'><td>总计</td><td class='plan-cell'><span class='plan-tag Install'>Install</span></td><td class='number'>—</td><td class='number'>0</td><td class='number'>0</td><td class='number'>—</td><td class='number'>0</td><td class='number'>—</td><td class='number'>0.00</td><td class='number'>0.00</td><td class='number' style='font-weight:700'>0.00</td><td>—</td></tr>
+<tr style='background:#f8f9fa;font-weight:700'><td>总计</td><td class='plan-cell'><span class='plan-tag 总计'>总计</span></td><td class='number'>—</td><td class='number'>83</td><td class='number'>85</td><td class='number'>—</td><td class='number'>13</td><td class='number'>15.66%</td><td class='number'>229.04</td><td class='number'>28.78</td><td class='number' style='font-weight:700'>257.82</td><td>—</td></tr></tbody></table></div>
+        </div>
+    
+
+    <div class="note">
+        💡 <b>空心圆点/黄色底格</b> = 该安装日最新有数的一天，数据尚未跑完；<b>加权线为虚线连接：●实心黑块=该档已跑完，□空心黑框=该档未跑完，加权行虚线底格同理</b>（按各指标最新有效组判断）。<br>
+        按 UTC+0 安装日分组，安装日不代表投放日。0 表示已知为零，— 表示缺数据或无法计算，空白表示日龄未到或衰减未结算。<br>
+        <b>数据来源</b>：千倍日报仅提供消耗；激活、注册、购物次数、充值、广告收入、付费设备与留存来自 AF。<br>
+        <b>总计</b>按 Facebook Ads 汇总激活与充值。广告收入含全部来源，受限来源只计入总计。<br>
+        <b>付费LTV</b> = 累计充值 ÷ AF激活量；<b>ROI</b> =（充值+广告收入）÷ 消耗；<b>付费率</b> = 付费设备数 ÷ AF激活量。
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">📖 口径</h2>
+        <div class="explain">
+            <ul>
+                <li><b>付费LTVn</b> = dayN累计充值 ÷ AF激活量（USD/人）。</li>
+                <li><b>ROIn</b> = (dayN累计充值 + dayN累计广告收入) ÷ 消耗。最新总ROI 取各安装日最新收入（按 AF 数据截止日，最长 Day0）合计 ÷ 已录消耗（截至 待同步）。</li>
+                <li><b>倍率n</b> = 付费LTVn ÷ 付费LTV0，有激活时 day0 以 1.00 为基准，首日充值为零时后续倍率留空。</li>
+                <li><b>加权</b>：付费LTV 按激活量加权；倍率为同期累计充值合计 ÷ 首日充值合计；ROI 只按有可用消耗的组加权。</li>
+                <li><b>付费率</b> = 付费设备数 ÷ AF激活量。</li>
+                <li><b>广告激活成本</b> = 消耗 ÷ AF激活量。</li>
+                <li><b>付费用户留存与衰减</b>：不分 Install/Purchase 计划。付费用户 = 该安装日 cohort 中累计内购 ≥1 次的设备；次留（Day1）为安装次日仍有应用内事件的付费用户占比，逐日计算并按付费人数加权。衰减率为相邻里程碑留存之差 ÷ 前一档，仅统计目标日已结束的人群。数据来源：AF Pull API 原始事件（UTC）。</li>
+
+            </ul>
+        </div>
+    </div>
+    <div class="update-time"><span style="display:inline-block;max-width:100%;white-space:normal">AF 最后一条事件时间 <time style="white-space:nowrap">2026-12-21 11:10:37 UTC+0</time></span> · 来源：AF + 日报消耗 · 更新后 Ctrl+F5 强刷</div>
+</div>
+<script>
+const CHART_DEFS = [{"id": "ltvChart", "title": "付费LTV（USD）", "suffix": "", "decimals": 1, "labels": ["day0"], "datasets": [{"label": "2026-12-21", "data": [2.76], "borderColor": "#667eea", "backgroundColor": ["#ffffff"], "pointBackgroundColor": ["#ffffff"], "pointHitRadius": 7, "tension": 0.3, "pointRadius": [5.8], "spanGaps": false, "borderWidth": 2, "pointStyle": "circle", "pointBorderWidth": 2, "order": 2}, {"label": "加权", "data": [2.76], "borderColor": "#1f2937", "backgroundColor": "#1f2937", "borderDash": [6, 4], "tension": 0.35, "pointRadius": 5, "spanGaps": false, "borderWidth": 2.5, "pointStyle": "rectRot", "pointBackgroundColor": ["#ffffff"], "pointBorderColor": "#1f2937", "pointBorderWidth": 2, "order": 1}]},{"id": "multChart", "title": "付费LTV倍率", "suffix": "", "decimals": 1, "labels": ["day0"], "datasets": [{"label": "2026-12-21", "data": [1.0], "borderColor": "#667eea", "backgroundColor": ["#ffffff"], "pointBackgroundColor": ["#ffffff"], "pointHitRadius": 7, "tension": 0.3, "pointRadius": [5.8], "spanGaps": false, "borderWidth": 2, "pointStyle": "circle", "pointBorderWidth": 2, "order": 2}, {"label": "加权", "data": [1.0], "borderColor": "#1f2937", "backgroundColor": "#1f2937", "borderDash": [6, 4], "tension": 0.35, "pointRadius": 5, "spanGaps": false, "borderWidth": 2.5, "pointStyle": "rectRot", "pointBackgroundColor": ["#ffffff"], "pointBorderColor": "#1f2937", "pointBorderWidth": 2, "order": 1}], "ymin": 1},{"id": "roiCmpChart", "title": "ROI（（充值+广告收入）÷ 消耗）", "suffix": "%", "decimals": 0, "labels": ["day0"], "datasets": [{"label": "2026-12-21", "data": [null], "borderColor": "#667eea", "backgroundColor": ["#667eea"], "pointBackgroundColor": ["#667eea"], "pointHitRadius": 7, "tension": 0.3, "pointRadius": [5.8], "spanGaps": false, "borderWidth": 2, "pointStyle": "circle", "pointBorderWidth": 2, "order": 2}, {"label": "加权", "data": [null], "borderColor": "#1f2937", "backgroundColor": "#1f2937", "borderDash": [6, 4], "tension": 0.35, "pointRadius": 5, "spanGaps": false, "borderWidth": 2.5, "pointStyle": "rectRot", "pointBackgroundColor": ["#1f2937"], "pointBorderColor": "#1f2937", "pointBorderWidth": 2, "order": 1}]},{"id": "retChart", "title": "付费用户留存", "suffix": "%", "decimals": 1, "labels": [], "datasets": [{"label": "2026-12-21", "data": [], "borderColor": "#667eea", "backgroundColor": "transparent", "order": 2, "tension": 0.35, "pointRadius": [], "pointHoverRadius": 5, "pointHitRadius": 6, "pointBackgroundColor": [], "pointBorderWidth": 1.5, "spanGaps": false, "borderWidth": 1.5, "fill": false}, {"label": "加权", "data": [], "borderColor": "#1f2937", "backgroundColor": "#1f2937", "borderDash": [6, 4], "tension": 0.35, "pointRadius": 5, "spanGaps": false, "borderWidth": 3, "pointStyle": "rectRot", "pointBackgroundColor": [], "pointBorderColor": "#1f2937", "pointBorderWidth": 2, "order": 1}]}];
+const chartInstances = [];
+
+
+let ACTIVE_EP = null;
 const afNotice=document.getElementById('qbBudget'),refreshButton=document.getElementById('refreshBtn');
 const utcDay=(ms=Date.now())=>new Date(ms).toISOString().slice(0,10);
 let proof=null,working=false;
@@ -213,7 +312,7 @@ async function doRefresh(){
  try{
  ACTIVE_EP=await detectEP();if(ACTIVE_EP==null)throw Error('服务未连接');if(validQuota(proof))throw Error('AF 今日额度已用完');
  const r=await fetch(ACTIVE_EP+'/refresh',{method:'POST',signal:AbortSignal.timeout(12000)});const busy=r.status===409;
- if(r.status===422)throw Error('本期投放数据待确认');if(r.status===429){const s=await r.json();statusQuota(s);throw Error(refreshError(s))}
+ if(r.status===429){const s=await r.json();statusQuota(s);throw Error(refreshError(s))}
  if (busy) throw Error('已有刷新任务');if(!r.ok)throw Error('未启动');const {job}=await r.json();if(!job)throw Error('未确认任务');
  const t0=Date.now();let published=false,err=0;
  while(true){if(Date.now() - t0 > 15*60*1000)throw Error('刷新超时，未确认新版');
@@ -230,7 +329,215 @@ async function doRefresh(){
  working=false;renderQuota();}
 }
 document.getElementById('refreshBtn').addEventListener('click', doRefresh);
-</script></template><template id="qbPast">
+
+// Compress only an empty interval between cohorts. All data points and tooltips stay in USD.
+class LtvScale extends (window.Chart?.LinearScale || class {}) {
+    static id='ltvLinear';
+    buildTicks(){
+        this.gap=null;
+        const visible=this.chart.data.datasets.filter((s,i)=>this.chart.isDatasetVisible(i));
+        const points=visible.flatMap(s=>s.data.filter(Number.isFinite)).sort((a,b)=>b-a);
+        const top=points[0];
+        this.options.ticks.stepSize=tickSpacing({datasets:visible,id:'ltvChart'});
+        if(!top || points.at(-1)<0)return super.buildTicks();
+        // Never draw a line across a break or hide any intermediate observations.
+        const pos=points.findIndex((v,i)=>i>0 && v>0 && points[i-1]>=3*v && v>=top*.08 &&
+            visible.every(d=>!d.data.some(x=>Number.isFinite(x)&&x<=v) || !d.data.some(x=>x>v)));
+        if(pos<0)return super.buildTicks();
+        const second=points[pos], upper=points[pos-1];
+        const step=10**Math.floor(Math.log10(second/6));
+        const unit=[1,2,2.5,5,10].map(n=>n*step).find(n=>second/n<=7);
+        const low=Math.ceil(second/unit)*unit, high=Math.floor(upper/unit)*unit;
+        if(high-low<=2*unit)return super.buildTicks();
+        this.min=0;
+        this.max=(Math.floor(top/unit)+1)*unit;
+        const elevated=visible.filter(s=>s.data.some(x=>x>low));
+        this.gap={low,high,top,isolated:elevated.length===1?elevated[0]:null};
+        return [...Array.from({length:Math.round(low/unit)+1},(_,i)=>({value:i*unit})),{value:high},{value:this.max}];
+    }
+    getPixelForValue(v){
+        if(!this.gap || v===null) return super.getPixelForValue(v);
+        const {low,high}=this.gap;
+        return this.getPixelForDecimal(v<=low ? .73*v/low :
+            v>=high ? .87+.13*(v-high)/(this.max-high) : .73+.14*(v-low)/(high-low));
+    }
+    getValueForPixel(px){
+        if(!this.gap) return super.getValueForPixel(px);
+        const t=this.getDecimalForPixel(px), {low,high}=this.gap;
+        return t<=.73 ? low*t/.73 : t>=.87 ? high+(this.max-high)*(t-.87)/.13 : low+(high-low)*(t-.73)/.14;
+    }
+}
+const ltvMarks={
+    id:'ltvMarks',
+    afterDatasetsDraw(chart){
+        const {ctx,scales:{x,y}}=chart;
+        if(!y.gap) return;
+        const {top,isolated}=y.gap;
+        const edge=chart.chartArea.left, mid=y.getPixelForDecimal(.80);
+        ctx.save();
+        ctx.fillStyle='#fff';ctx.fillRect(edge-3,mid-5,6,10);
+        ctx.lineWidth=1.5;ctx.strokeStyle='#64748b';
+        ctx.beginPath();
+        for(const d of [-2,2]){ctx.moveTo(edge-4,mid+d+2);ctx.lineTo(edge+4,mid+d-2)}
+        ctx.stroke();
+        ctx.textBaseline='middle';ctx.textAlign='left';
+        ctx.fillStyle='#334155';ctx.font='600 12px "Segoe UI",sans-serif';
+        ctx.fillText('断轴',edge+6,mid);
+        if(isolated){
+            const index=isolated.data.lastIndexOf(top);
+            const label=isolated.label.slice(5)+'  ·  '+top.toFixed(3)+' USD';
+            const start=x.getPixelForValue(index)+11;
+            if(start+ctx.measureText(label).width<chart.chartArea.right)
+                ctx.fillText(label,start,Math.max(chart.chartArea.top+5,y.getPixelForValue(top)));
+        }
+        ctx.restore();
+    }
+};
+if(typeof Chart!=='undefined') Chart.register(LtvScale);
+
+
+// Keep axes at daily resolution. Only the plot scrolls, so the title and legend stay in view.
+const pinnedAxis={
+    id:'pinnedAxis',
+    afterDraw(chart){
+        const canvas=chart.canvas, pane=canvas.closest('.plot-scroll');
+        if (!pane || !chart.scales.y) return;
+        const axis=chart.axisCopy;
+        if(!axis) return;
+        const width=Math.ceil(chart.chartArea.left+1), ratio=chart.currentDevicePixelRatio;
+        axis.width=Math.round(width*ratio);axis.height=canvas.height;
+        axis.style.cssText='width:'+width+'px;height:'+chart.height+'px;top:'+pane.offsetTop+'px';
+        const ctx=axis.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,axis.width,axis.height);
+        // Copy labels only. Copying the plot edge also copies Day0 dots and the first x tick.
+        const labels=Math.floor((chart.chartArea.left-7)*ratio);
+        const h=Math.floor((chart.chartArea.bottom+8)*ratio);
+        ctx.drawImage(canvas,0,0,labels,h,0,0,labels,h);
+        ctx.fillStyle='#e0e5eb';
+        ctx.fillRect(axis.width-ratio,chart.chartArea.top*ratio,ratio,chart.chartArea.height*ratio);
+        if(chart.scales.y.gap){
+            ctx.scale(ratio,ratio);
+            const mid=chart.scales.y.getPixelForDecimal(.80);
+            ctx.fillStyle='#64748b';ctx.font='11px sans-serif';ctx.fillText('断轴',2,mid+4);
+        }
+        axis.hidden=pane.scrollLeft<2;
+    }
+};
+function tickSpacing(def){
+    if(def.id==='retChart')return 10;
+    const vals=def.datasets.flatMap(ds=>ds.data.filter(Number.isFinite));
+    if(!vals.length)return 1;
+    const range=Math.max(...vals)-Math.min(def.ymin||0,...vals);
+    if(!range)return .1; if(def.id==='roiCmpChart' && range>=90 && range<=150)return 10;
+    const unit=10**Math.floor(Math.log10(range/9));
+    return [1,2,2.5,4,5,10].map(m=>unit*m).find(x=>x>=range/10);
+}
+if(typeof Chart==='undefined'){
+    document.querySelectorAll('canvas').forEach(c=>c.replaceWith('图表组件未加载，请查看下方明细表'));
+}else CHART_DEFS.forEach(def=>{
+    const canvas=document.getElementById(def.id), pane=canvas.closest('.plot-scroll');
+    const plot=pane.closest('.plot'), ret=def.id==='retChart';
+    const width=(def.labels.length-1)*(ret?(def.labels.length>=99?86:66):56)+80;
+    canvas.parentElement.style.minWidth=Math.max(0,width)+'px';
+    const decimals=def.id==='ltvChart'?3:2;
+    if(!Chart.Tooltip.positioners.inPane){
+        Chart.Tooltip.positioners.inPane=function(items,event){
+            const pos=Chart.Tooltip.positioners.average.call(this,items,event);
+            if(!pos)return false;
+            const chart=this.chart, pane=chart.canvas.closest('.plot-scroll');
+            const left=pane.scrollLeft+chart.chartArea.left, right=pane.scrollLeft+pane.clientWidth;
+            const midpoint=(left+right)/2;
+            // Position against the visible window, including when scrolled to an interior age.
+            const xAlign=pos.x<midpoint?'left':'right';
+            return {x:pos.x,y:pos.y,xAlign};
+        };
+    }
+    const chart=new Chart(canvas,{
+        type:'line',
+        plugins:def.id==='ltvChart'?[ltvMarks,pinnedAxis]:[pinnedAxis],
+        data:{labels:def.labels, datasets:def.datasets},
+        options:{
+            responsive:true, maintainAspectRatio:false,animation:false,
+            elements:{line:{cubicInterpolationMode:'monotone'}},
+            interaction:{mode:'index',axis:'x',intersect:false},
+            layout:{padding:{right:9,top:8}},
+            plugins:{
+                legend:{display:false},title:{display:false},
+                tooltip:{position:'inPane',bodyFont:{size:11},bodySpacing:1,
+                    filter:(item,_,items)=>items.length<=13 || item.dataset.label==='加权' ||
+                        items.filter(i=>i.dataset.label!=='加权').sort((a,b)=>{
+                            const c=item.chart,t=c.tooltip._eventPosition;
+                            const dist=i=>Math.abs(c.scales.y.getPixelForValue(i.parsed.y)-(t?.y??0));
+                            return dist(a)-dist(b);
+                        }).slice(0,12).includes(item),
+                    itemSort:(a,b)=>a.datasetIndex-b.datasetIndex,callbacks:{
+                    title:items=>{const first=items[0];return first?(ret?first.label+' · Day'+(first.dataIndex+1):'Day'+first.dataIndex):''},
+                    label:ctx=>ctx.dataset.label+'  '+ctx.parsed.y.toFixed(decimals)+def.suffix
+                }}
+            },
+            scales:{
+                y:{type:def.id==='ltvChart'?'ltvLinear':'linear',beginAtZero:!def.ymin,
+                    suggestedMin:def.ymin,grid:{color:'rgba(0,0,0,.06)'},
+                    ticks:{stepSize:tickSpacing(def),autoSkip:false,font:{size:11},
+                        callback:v=>Number(Number(v).toPrecision(6)).toString()+def.suffix}},
+                x:{grid:{color:'rgba(0,0,0,.045)'},ticks:{autoSkip:false,minRotation:0,maxRotation:0,
+                    callback:(v,i)=>ret?[def.labels[i],'Day'+(i+1)]:'Day'+i}}
+            }
+        }
+    });
+    const axis=document.createElement('canvas');
+    axis.className='axis-copy';axis.hidden=true;axis.setAttribute('aria-hidden','true');
+    plot.append(axis);chart.axisCopy=axis;
+    const legend=plot.querySelector('.legend');
+    chart.data.datasets.forEach((ds,i)=>{
+        const item=document.createElement('button');
+        item.type='button';item.textContent=ds.label;
+        if(!ds.data.some(Number.isFinite)){
+            item.disabled=true;item.title='本组暂无可计算的值';
+        }
+        item.style.setProperty('--line',ds.borderColor);
+        item.setAttribute('aria-pressed','true');
+        item.addEventListener('click',()=>{
+            const visible=!chart.isDatasetVisible(i);
+            chart.setDatasetVisibility(i,visible);
+            item.setAttribute('aria-pressed',String(visible));
+            chart.update('none');
+        });
+        legend.append(item);
+    });
+    pane.addEventListener('scroll',()=>{
+        chart.tooltip.setActiveElements([],{x:0,y:0});
+        chart.setActiveElements([]);
+        chart.draw();
+    },{passive:true});
+    chart.draw();
+    chartInstances.push(chart);
+});
+
+const market=document.querySelector('.mkt');
+if(market){
+    const first=market.querySelector('th');
+    const align=()=>market.style.setProperty('--date-width',first.getBoundingClientRect().width+'px');
+    new ResizeObserver(align).observe(first);
+    align();
+}
+
+// Fit a whole number of age columns beside the sticky date, even on narrow phones.
+document.querySelectorAll('.table-scroll table:not(.mkt),.ret-grid table:not(.ret-decay-table)').forEach(table=>{
+    const pane=table.parentElement, count=table.rows[0].cells.length-1;
+    if(!count)return;
+    const layout=()=>{
+        const width=pane.clientWidth;
+        const fixed=width<560?96:Math.max(116,Math.min(186,Math.floor(width/6)));
+        const room=width-fixed, cols=Math.max(1,Math.min(count,Math.floor(room/(width<560?77:84))));
+        pane.style.setProperty('--frozen',fixed+'px');
+        table.style.setProperty('--full',(fixed+room*count/cols)+'px');
+    };
+    table.classList.add('by-age');new ResizeObserver(layout).observe(pane);layout();
+});
+
+</script>
+</template><template id="qbPast">
 <div class="container">
     <div class="header">
         <h1>📊 千倍日报 · 付费LTV / ROI</h1>
