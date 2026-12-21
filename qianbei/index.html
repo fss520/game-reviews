@@ -146,8 +146,91 @@ td.partial-soft{background:transparent;border-bottom:1px solid #f0f0f0;color:#77
 .nav-link:hover{transform:translateY(-2px)}
 @media(max-width:768px){.card-sub{white-space:normal;overflow-wrap:anywhere}.header h1{font-size:1.5rem}.charts-grid{grid-template-columns:1fr}}
 </style>
-<meta name="qb-job" content="1797388442582358500"></head>
-<body>
+<meta name="qb-job" content="1797388442582358500"><style>
+#qbBar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px auto;color:white;font-size:14px}
+#qbCycle{background:white;color:#304066;border:none;border-radius:9px;padding:8px 12px;max-width:100%;font:inherit;font-weight:600;cursor:pointer}
+#qbWaiting{border-radius:16px;text-align:center;padding:48px 16px;margin:22px 0;background:#fff;color:#293858;box-shadow:0 4px 20px #3649810e}
+#qbWaiting strong{font-size:20px}#qbWaiting p{font-size:14px;color:#64748b;line-height:1.8;margin:12px auto;max-width:520px}
+#qbWaiting button{border:none;color:#435ac0;background:#eef2ff;border-radius:9px;padding:10px 18px;font:inherit;cursor:pointer}
+html[data-history] #refreshBtn,html[data-history] #qbBudget{display:none!important}
+</style><meta name="qb-cycle" content="2026-12-21"></head>
+<body><template id="qbCurrent">
+<div class="container">
+    <div class="header">
+        <h1>📊 千倍日报 · 付费LTV / ROI</h1>
+        <p>买量日：2026/12/21 起 · 时区：UTC+0</p>
+        <a class="nav-link" href="materials.html">📁 素材分析报表 →</a>
+        <button class="nav-link" id="refreshBtn" style="border:none;cursor:pointer;margin-left:10px;font-size:.9rem" title="从 AF 拉取最新数据并重新部署">🔄 刷新数据</button><span id="qbBudget" role="status" style="display:inline-block;margin:9px 0 0 10px;font-size:13px;color:#fff;max-width:calc(100% - 12px)">AF 未提供剩余次数 · 北京时间 08:00 重置</span>
+    </div><section id="qbWaiting"><strong>本期数据待更新</strong><p>12 月 21 日起单独统计。新一期投放数据尚未同步，暂不显示指标。</p><button id="qbPastLink">查看上一期报表 →</button></section></div><script>let ACTIVE_EP = null;
+const afNotice=document.getElementById('qbBudget'),refreshButton=document.getElementById('refreshBtn');
+const utcDay=(ms=Date.now())=>new Date(ms).toISOString().slice(0,10);
+let proof=null,working=false;
+try{localStorage.removeItem('qb-shared-manual-v2')}catch{}
+function validQuota(q){
+ return q && q.remaining===0 && ['installs_report','in_app_events_report'].includes(q.report) &&
+    q.utc===utcDay() && Number.isFinite(q.observed) && utcDay(q.observed*1000)===q.utc;
+}
+function renderQuota(){
+ const known=validQuota(proof);
+ const type=known&&proof.report==='installs_report'?'安装':'应用内事件';
+ const time=known?new Date((proof.observed+28800)*1000).toISOString().slice(11,16):'';
+ afNotice.textContent=known?'本应用 AF '+type+'报告剩余 0 次 · '+time+' 确认 · 北京时间 08:00 重置':'AF 未提供剩余次数 · 北京时间 08:00 重置';
+ afNotice.title=known?'仅表示此应用的'+type+'原始报告，不代表其他报告或账户余额。确认时间为北京时间。':'AF 账户和各报告余额未知，可手动刷新。';
+ refreshButton.disabled=working||!!known;
+ if(!working)refreshButton.title=known?'AF 报告额度已用完，北京时间 08:00 后可手动重试':'手动刷新两页';
+}
+function statusQuota(s){
+ if(validQuota(s.quota)){proof=s.quota;renderQuota()}
+}
+addEventListener('pageshow',renderQuota);
+addEventListener('focus',renderQuota);
+function nextDay(){
+ const delay=86400000-Date.now()%86400000;
+ setTimeout(()=>{renderQuota();nextDay()},delay+250);
+}
+renderQuota();nextDay();
+// Status only. Never POST on page load, focus or a timer.
+if(!validQuota(proof) && location.protocol==='https:')void detectEP();
+
+
+async function detectEP(){
+    try{
+        const j = await (await fetch('refresh_endpoint.json', {cache:"no-store",signal:AbortSignal.timeout(5000)})).json();
+        if (j && typeof j.endpoint==='string' && j.endpoint.startsWith('https://')){
+            const r = await fetch(j.endpoint + "/status", {cache:"no-store",signal:AbortSignal.timeout(5000)});
+            if(r.ok){const s=await r.json();if(s.pipeline==='qianbei-dual-v1'){statusQuota(s);return j.endpoint}}
+        }
+    }catch(e){}
+    return null;
+}
+function refreshError(s){
+ if(s.reason==='af_daily_quota' && validQuota(proof))return 'AF 今日额度已用完';
+ if(s.reason==='af_read')return 'AF 读取失败';
+ return '更新未完成';
+}
+async function doRefresh(){
+ const btn=document.getElementById('refreshBtn');renderQuota();if(btn.disabled)return;working=true;btn.disabled=true;btn.textContent='正在连接…';
+ try{
+ ACTIVE_EP=await detectEP();if(ACTIVE_EP==null)throw Error('服务未连接');if(validQuota(proof))throw Error('AF 今日额度已用完');
+ const r=await fetch(ACTIVE_EP+'/refresh',{method:'POST',signal:AbortSignal.timeout(12000)});const busy=r.status===409;
+ if(r.status===422)throw Error('本期投放数据待确认');if(r.status===429){const s=await r.json();statusQuota(s);throw Error(refreshError(s))}
+ if (busy) throw Error('已有刷新任务');if(!r.ok)throw Error('未启动');const {job}=await r.json();if(!job)throw Error('未确认任务');
+ const t0=Date.now();let published=false,err=0;
+ while(true){if(Date.now() - t0 > 15*60*1000)throw Error('刷新超时，未确认新版');
+ await new Promise(f=>setTimeout(f,published?2600:1200));
+ if(!published){let s;try{const resp=await fetch(ACTIVE_EP+'/status',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!resp.ok)throw Error();s=await resp.json();err=0}catch(e){if(++err<4)continue;throw Error('状态查询失败')}
+ statusQuota(s);if(s.job!==job)throw Error('任务已切换');if(s.state === 'running'||s.state==='queued'){btn.textContent=s.step||'刷新中';continue}
+ if(s.state!=='done')throw Error(refreshError(s));published=true;btn.textContent='等待新版页面';}
+ const url=new URL(location.href);url.searchParams.set('v',job+'-'+Date.now());try{const page=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(page.ok&&(await page.text()).includes('name="qb-job" content="'+job+'"')){location.replace(url);return}}catch(e){}
+ }
+ }catch(e){const reason=e.name==='TimeoutError'?'请求超时':e instanceof TypeError?'连接失败':e.message;
+ const at=document.querySelector('meta[name=qb-through]').content;
+ btn.textContent=reason+' · 当前\u00a0'+at.slice(5,16).replace(' ','\u00a0')+'\u00a0UTC';
+ btn.title=reason+'。当前页面末次事件 '+at+' UTC'+(reason.includes('额度已用完')?'。配额每天北京时间 08:00 重置，请届时手动刷新。':'');
+ working=false;renderQuota();}
+}
+document.getElementById('refreshBtn').addEventListener('click', doRefresh);
+</script></template><template id="qbPast">
 <div class="container">
     <div class="header">
         <h1>📊 千倍日报 · 付费LTV / ROI</h1>
@@ -312,75 +395,7 @@ const CHART_DEFS = [{"id": "ltvChart", "title": "付费LTV（USD）", "suffix": 
 const chartInstances = [];
 
 
-let ACTIVE_EP = null;
-const afNotice=document.getElementById('qbBudget'),refreshButton=document.getElementById('refreshBtn');
-const utcDay=(ms=Date.now())=>new Date(ms).toISOString().slice(0,10);
-let proof=null,working=false;
-try{localStorage.removeItem('qb-shared-manual-v2')}catch{}
-function validQuota(q){
- return q && q.remaining===0 && ['installs_report','in_app_events_report'].includes(q.report) &&
-    q.utc===utcDay() && Number.isFinite(q.observed) && utcDay(q.observed*1000)===q.utc;
-}
-function renderQuota(){
- const known=validQuota(proof);
- const type=known&&proof.report==='installs_report'?'安装':'应用内事件';
- const time=known?new Date((proof.observed+28800)*1000).toISOString().slice(11,16):'';
- afNotice.textContent=known?'本应用 AF '+type+'报告剩余 0 次 · '+time+' 确认 · 北京时间 08:00 重置':'AF 未提供剩余次数 · 北京时间 08:00 重置';
- afNotice.title=known?'仅表示此应用的'+type+'原始报告，不代表其他报告或账户余额。确认时间为北京时间。':'AF 账户和各报告余额未知，可手动刷新。';
- refreshButton.disabled=working||!!known;
- if(!working)refreshButton.title=known?'AF 报告额度已用完，北京时间 08:00 后可手动重试':'手动刷新两页';
-}
-function statusQuota(s){
- if(validQuota(s.quota)){proof=s.quota;renderQuota()}
-}
-addEventListener('pageshow',renderQuota);
-addEventListener('focus',renderQuota);
-function nextDay(){
- const delay=86400000-Date.now()%86400000;
- setTimeout(()=>{renderQuota();nextDay()},delay+250);
-}
-renderQuota();nextDay();
-// Status only. Never POST on page load, focus or a timer.
-if(!validQuota(proof) && location.protocol==='https:')void detectEP();
 
-
-async function detectEP(){
-    try{
-        const j = await (await fetch('refresh_endpoint.json', {cache:"no-store",signal:AbortSignal.timeout(5000)})).json();
-        if (j && typeof j.endpoint==='string' && j.endpoint.startsWith('https://')){
-            const r = await fetch(j.endpoint + "/status", {cache:"no-store",signal:AbortSignal.timeout(5000)});
-            if(r.ok){const s=await r.json();if(s.pipeline==='qianbei-dual-v1'){statusQuota(s);return j.endpoint}}
-        }
-    }catch(e){}
-    return null;
-}
-function refreshError(s){
- if(s.reason==='af_daily_quota' && validQuota(proof))return 'AF 今日额度已用完';
- if(s.reason==='af_read')return 'AF 读取失败';
- return '更新未完成';
-}
-async function doRefresh(){
- const btn=document.getElementById('refreshBtn');renderQuota();if(btn.disabled)return;working=true;btn.disabled=true;btn.textContent='正在连接…';
- try{
- ACTIVE_EP=await detectEP();if(ACTIVE_EP==null)throw Error('服务未连接');if(validQuota(proof))throw Error('AF 今日额度已用完');
- const r=await fetch(ACTIVE_EP+'/refresh',{method:'POST',signal:AbortSignal.timeout(12000)});const busy=r.status===409;
- if(r.status===429){const s=await r.json();statusQuota(s);throw Error(refreshError(s))}
- if (busy) throw Error('已有刷新任务');if(!r.ok)throw Error('未启动');const {job}=await r.json();if(!job)throw Error('未确认任务');
- const t0=Date.now();let published=false,err=0;
- while(true){if(Date.now() - t0 > 15*60*1000)throw Error('刷新超时，未确认新版');
- await new Promise(f=>setTimeout(f,published?2600:1200));
- if(!published){let s;try{const resp=await fetch(ACTIVE_EP+'/status',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!resp.ok)throw Error();s=await resp.json();err=0}catch(e){if(++err<4)continue;throw Error('状态查询失败')}
- statusQuota(s);if(s.job!==job)throw Error('任务已切换');if(s.state === 'running'||s.state==='queued'){btn.textContent=s.step||'刷新中';continue}
- if(s.state!=='done')throw Error(refreshError(s));published=true;btn.textContent='等待新版页面';}
- const url=new URL(location.href);url.searchParams.set('v',job+'-'+Date.now());try{const page=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(page.ok&&(await page.text()).includes('name="qb-job" content="'+job+'"')){location.replace(url);return}}catch(e){}
- }
- }catch(e){const reason=e.name==='TimeoutError'?'请求超时':e instanceof TypeError?'连接失败':e.message;
- const at=document.querySelector('meta[name=qb-through]').content;
- btn.textContent=reason+' · 当前\u00a0'+at.slice(5,16).replace(' ','\u00a0')+'\u00a0UTC';
- btn.title=reason+'。当前页面末次事件 '+at+' UTC'+(reason.includes('额度已用完')?'。配额每天北京时间 08:00 重置，请届时手动刷新。':'');
- working=false;renderQuota();}
-}
-document.getElementById('refreshBtn').addEventListener('click', doRefresh);
 
 // Compress only an empty interval between cohorts. All data points and tooltips stay in USD.
 class LtvScale extends (window.Chart?.LinearScale || class {}) {
@@ -589,5 +604,20 @@ document.querySelectorAll('.table-scroll table:not(.mkt),.ret-grid table:not(.re
 });
 
 </script>
-</body>
-</html>
+</template><script>
+(()=>{
+ const url=new URL(location.href),old=url.searchParams.get('cycle')==='2026-12-07';
+ if(old)document.documentElement.dataset.history='1';
+ const t=document.getElementById(old?'qbPast':'qbCurrent');
+ const body=t.content.cloneNode(true);document.body.replaceChildren(body);
+ const h=document.querySelector('h1');h.insertAdjacentHTML('afterend',`<label id="qbBar">买量周期<select id="qbCycle" aria-label="买量周期"><option value="2026-12-21">本期 · 12 月 21 日起</option><option value="2026-12-07">上期 · 12 月 7 日至 12 日</option></select></label>`);
+ const choice=document.getElementById('qbCycle');choice.value=old?'2026-12-07':'2026-12-21';
+ function go(past){if(past)url.searchParams.set('cycle','2026-12-07');else url.searchParams.delete('cycle');url.hash='';location.assign(url.href)}
+ choice.onchange=()=>go(choice.value==='2026-12-07');
+ window.addEventListener('pageshow',()=>choice.value=old?'2026-12-07':'2026-12-21');
+ const link=document.querySelector('a.nav-link,a.back');let target=link.getAttribute('href');
+ if(location.protocol==='file:')target=target==='materials.html'?'素材分析报表.html':'roi_dashboard.html';
+ link.href=target+(old?'?cycle=2026-12-07':'');
+ const btn=document.getElementById('qbPastLink');if(btn)btn.onclick=()=>go(true);
+
+})();</script></body></html>
